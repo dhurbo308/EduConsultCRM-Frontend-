@@ -430,6 +430,9 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("");
   const [country, setCountry] = useState("");
+  const [menuOpenId, setMenuOpenId] = useState(null);
+  
+  
 
   const loadStudents = async () => {
     const qs = new URLSearchParams();
@@ -440,6 +443,23 @@ export default function StudentsPage() {
     const data = await apiFetch(`/api/students?${qs.toString()}`);
     setStudents(data.students || []);
   };
+
+  async function handleDelete(studentId) {
+    const ok = window.confirm("Are you sure you want to delete this student?");
+    if (!ok) return;
+
+    try {
+      await apiFetch(`/api/students/${studentId}`, { method: "DELETE" });
+
+      // remove from UI immediately
+      setStudents((prev) => prev.filter((x) => x._id !== studentId));
+
+      // close menu
+      setMenuOpenId(null);
+    } catch (e) {
+      alert(e.message || "Delete failed");
+    }
+  }
 
   useEffect(() => {
     loadStudents().catch(console.error);
@@ -454,6 +474,17 @@ export default function StudentsPage() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, stage, country]);
+
+  useEffect(() => {
+  function close(e) {
+    // close dropdown on any click outside
+    // (simple approach: always close)
+    if (menuOpenId) setMenuOpenId(null);
+  }
+
+  window.addEventListener("click", close);
+  return () => window.removeEventListener("click", close);
+  }, [menuOpenId]);
 
   return (
     <div className=" space-y-6">
@@ -594,18 +625,36 @@ export default function StudentsPage() {
 
                 {/* Actions */}
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2 text-gray-500">
-                    {/*  USE ID INSTEAD OF EMAIL */}
+                  <div className="flex items-center gap-2 text-gray-500 relative" onClick={(e) => e.stopPropagation()}>
                     <Link href={`/students/${s._id}`}>
-                      <Eye
-                        size={16}
-                        className="cursor-pointer hover:text-blue-600"
-                      />
+                      <Eye size={16} className="cursor-pointer hover:text-blue-600" />
                     </Link>
+
                     <Link href={`/students/${s._id}`}>
-                    <Pencil size={16} className="cursor-pointer hover:text-blue-600" />
+                      <Pencil size={16} className="cursor-pointer hover:text-blue-600" />
                     </Link>
-                    <MoreVertical size={16} className="cursor-pointer" />
+
+                    {/* 3-dot menu */}
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpenId((prev) => (prev === s._id ? null : s._id))}
+                      className="p-1 rounded-md hover:bg-gray-100"
+                    >
+                      <MoreVertical size={16} className="cursor-pointer" />
+                    </button>
+
+                    {/* Dropdown */}
+                    {menuOpenId === s._id && (
+                      <div className="absolute right-0 top-8 z-20 w-36 bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(s._id)}
+                          className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </td>
               </tr>

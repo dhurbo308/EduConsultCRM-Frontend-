@@ -326,13 +326,13 @@ function AcademicBackgroundSection({ student, onEdit }) {
       <AcademicCard title="Secondary School Certificate (SSC)">
         <AcademicItem label="Board" value={a.ssc?.board || "—"} />
         <AcademicItem label="Year" value={a.ssc?.year || "—"} />
-        <AcademicItem label="Percentage" value={a.ssc?.percentage || "—"} />
+        <AcademicItem label="GPA" value={a.ssc?.percentage || "—"} />
       </AcademicCard>
 
       <AcademicCard title="Higher Secondary Certificate (HSC)">
         <AcademicItem label="Board" value={a.hsc?.board || "—"} />
         <AcademicItem label="Year" value={a.hsc?.year || "—"} />
-        <AcademicItem label="Percentage" value={a.hsc?.percentage || "—"} />
+        <AcademicItem label="GPA" value={a.hsc?.percentage || "—"} />
       </AcademicCard>
 
       <AcademicCard title="Bachelor's Degree">
@@ -434,14 +434,14 @@ function EditAcademicModal({ student, onClose, onSaved }) {
           <Grid2>
             <Input label="Board" value={form.sscBoard} onChange={(e) => setForm({ ...form, sscBoard: e.target.value })} />
             <Input label="Year" value={form.sscYear} onChange={(e) => setForm({ ...form, sscYear: e.target.value })} />
-            <Input label="Percentage" value={form.sscPercentage} onChange={(e) => setForm({ ...form, sscPercentage: e.target.value })} />
+            <Input label="GPA" value={form.sscPercentage} onChange={(e) => setForm({ ...form, sscPercentage: e.target.value })} />
           </Grid2>
 
           <SectionTitle>HSC</SectionTitle>
           <Grid2>
             <Input label="Board" value={form.hscBoard} onChange={(e) => setForm({ ...form, hscBoard: e.target.value })} />
             <Input label="Year" value={form.hscYear} onChange={(e) => setForm({ ...form, hscYear: e.target.value })} />
-            <Input label="Percentage" value={form.hscPercentage} onChange={(e) => setForm({ ...form, hscPercentage: e.target.value })} />
+            <Input label="GPA" value={form.hscPercentage} onChange={(e) => setForm({ ...form, hscPercentage: e.target.value })} />
           </Grid2>
 
           <SectionTitle>Bachelor</SectionTitle>
