@@ -250,7 +250,7 @@ function OverviewSection({ student, applicationsCount, dueTotal }) {
         <StatCard title="Current Stage" value={student.stage || "—"} icon={<FileText />} />
         <StatCard title="Visa Status" value={student.visaStatus || "—"} icon={<CheckCircle />} success />
         <StatCard title="Applications" value={String(applicationsCount)} icon={<FileText />} />
-        <StatCard title="Payment Due" value={`$${dueTotal}`} icon={<AlertCircle />} danger />
+        <StatCard title="Payment Due" value={`BDT ${dueTotal}`} icon={<AlertCircle />} danger />
       </div>
 
       <div className="bg-white border rounded-2xl p-6">
@@ -862,9 +862,9 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <PaymentSummary title="Total Paid" value={`$${paidTotal}`} color="text-green-600" border="border-green-200" />
-        <PaymentSummary title="Pending" value={`$${pendingTotal}`} color="text-orange-500" border="border-orange-200" />
-        <PaymentSummary title="Overdue" value={`$${overdueTotal}`} color="text-red-600" border="border-red-200" />
+        <PaymentSummary title="Total Paid" value={`BDT ${paidTotal}`} color="text-green-600" border="border-green-200" />
+        <PaymentSummary title="Pending" value={`BDT ${pendingTotal}`} color="text-orange-500" border="border-orange-200" />
+        <PaymentSummary title="Overdue" value={`BDT ${overdueTotal}`} color="text-red-600" border="border-red-200" />
       </div>
 
       <div className="bg-white border rounded-2xl overflow-hidden">
@@ -873,6 +873,7 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
             <tr>
               <th className="text-left px-4 py-3">Type</th>
               <th className="text-left px-4 py-3">Amount</th>
+              <th className="text-left px-4 py-3">Method</th>
               <th className="text-left px-4 py-3">Status</th>
               <th className="text-left px-4 py-3">Due Date</th>
               <th className="text-left px-4 py-3">Paid Date</th>
@@ -891,7 +892,8 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
               payments.map((p) => (
                 <tr key={p._id}>
                   <td className="px-4 py-3 text-gray-900">{p.type || "—"}</td>
-                  <td className="px-4 py-3 font-medium text-gray-900">${Number(p.amount || 0)}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900">BDT {Number(p.amount || 0)}</td>
+                  <td className="px-4 py-3 text-gray-900">{p.method || "—"}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusPill(p.status)}`}>
                       {p.status || "—"}
@@ -900,7 +902,7 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
                   <td className="px-4 py-3 text-gray-500">{p.dueDate || "—"}</td>
                   <td className="px-4 py-3 text-gray-900">{p.paidDate || "—"}</td>
                   <td className="px-4 py-3">
-                    <button className="text-gray-500 hover:text-blue-600" title="Download receipt (later)">
+                    <button className="text-gray-500 hover:text-blue-600" title="Download receipt (later)" onClick={()=> alert("Recipt download")}>
                       <Download size={18} />
                     </button>
                   </td>
@@ -911,7 +913,7 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
         </table>
 
         <div className="px-4 py-3 text-sm text-gray-500">
-          Due Total: <span className="font-medium text-gray-900">${dueTotal}</span>
+          Due Total: <span className="font-medium text-gray-900">BDT {dueTotal}</span>
         </div>
       </div>
     </div>
@@ -936,10 +938,12 @@ function PaymentSummary({ title, value, color, border }) {
   );
 }
 
+
 function AddPaymentModal({ studentId, onClose, onSaved }) {
   const [payment, setPayment] = useState({
     type: "Service Fee",
     amount: "",
+    method: "cash",     
     status: "pending",
     dueDate: "",
     paidDate: "",
@@ -959,6 +963,7 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
         body: JSON.stringify({
           type: payment.type || "Service Fee",
           amount: Number(payment.amount),
+          method: payment.method,
           status: payment.status || "pending",
           dueDate: payment.dueDate || null,
           paidDate: payment.paidDate || null,
@@ -984,6 +989,7 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
           </div>
         )}
 
+        {/* Amount */}
         <div className="mb-4">
           <label className="text-sm text-gray-500">Amount</label>
           <input
@@ -995,6 +1001,7 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
           />
         </div>
 
+        {/* Payment Type */}
         <div className="mb-4">
           <label className="text-sm text-gray-500">Payment Type</label>
           <input
@@ -1005,6 +1012,23 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
           />
         </div>
 
+        {/* Payment Method */}
+        <div className="mb-4">
+          <label className="text-sm text-gray-500">Payment Method</label>
+          <select
+            className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+            value={payment.method}
+            onChange={(e) => setPayment({ ...payment, method: e.target.value })}
+          >
+            <option value="cash">Cash</option>
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+            <option value="bank">Bank Transfer</option>
+            <option value="card">Card</option>
+          </select>
+        </div>
+
+        {/* Status */}
         <div className="mb-4">
           <label className="text-sm text-gray-500">Status</label>
           <select
@@ -1019,6 +1043,7 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
           </select>
         </div>
 
+        {/* Dates */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <div>
             <label className="text-sm text-gray-500">Due Date</label>
@@ -1061,6 +1086,7 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
     </div>
   );
 }
+
 
 /* ================= TASKS ================= */
 
