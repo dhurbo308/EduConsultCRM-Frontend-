@@ -7,20 +7,47 @@ import { apiFetch } from "@/app/lib/api";
 export default function PaymentsPage() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
 
-  async function load() {
-    setLoading(true);
-    try {
-      const data = await apiFetch("/api/payments");
-      setPayments(data.payments || []);
-    } finally {
-      setLoading(false);
-    }
+  const [pagination, setPagination] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    limit: 10,
+  });
+
+
+  // async function load() {
+  //   setLoading(true);
+  //   try {
+  //     const data = await apiFetch("/api/payments");
+  //     setPayments(data.payments || []);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
+  async function load(pageToLoad = page) {
+  setLoading(true);
+  try {
+    const qs = new URLSearchParams();
+    qs.set("page", String(pageToLoad));
+    qs.set("limit", String(limit));
+
+    const data = await apiFetch(`/api/payments?${qs.toString()}`);
+    setPayments(data.payments || []);
+    setPagination(
+      data.pagination || { page: pageToLoad, totalPages: 1, total: 0, limit }
+    );
+  } finally {
+    setLoading(false);
+  }
   }
 
+
   useEffect(() => {
-    load().catch(console.error);
-  }, []);
+    load(page).catch(console.error);
+  }, [page]);
 
   async function markPaid(paymentId) {
     try {
@@ -184,16 +211,29 @@ export default function PaymentsPage() {
 
         {/* ================= FOOTER ================= */}
         <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-500">
-          <span>Showing {payments.length} payments</span>
-          <div className="flex gap-2">
-            <button className="px-3 py-1 border rounded-lg" disabled>
-              Previous
-            </button>
-            <button className="px-3 py-1 border rounded-lg" disabled>
-              Next
-            </button>
-          </div>
+        <span>
+          Page {pagination.page} of {pagination.totalPages} • Total {pagination.total} payments
+        </span>
+
+        <div className="flex gap-2">
+          <button
+            className="px-3 py-1 border rounded-lg disabled:opacity-50"
+            onClick={() => setPage((p) => Math.max(p - 1, 1))}
+            disabled={page <= 1}
+          >
+            Previous
+          </button>
+
+          <button
+            className="px-3 py-1 border rounded-lg disabled:opacity-50"
+            onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
+            disabled={page >= pagination.totalPages}
+          >
+            Next
+          </button>
         </div>
+      </div>
+
       </div>
     </div>
   );

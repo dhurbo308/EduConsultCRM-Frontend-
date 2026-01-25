@@ -31,19 +31,51 @@ export default function VisaProcessingPage() {
   // menu state (for delete dropdown)
   const [menuOpenId, setMenuOpenId] = useState(null);
 
-  async function loadVisas() {
-    setLoading(true);
-    try {
-      const data = await apiFetch("/api/visa");
-      setVisas(data.visaApplications || []);
-    } finally {
-      setLoading(false);
-    }
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    totalPages: 1,
+    total: 0,
+    limit: 10,
+  });
+
+  // async function loadVisas() {
+  //   setLoading(true);
+  //   try {
+  //     const data = await apiFetch("/api/visa");
+  //     setVisas(data.visaApplications || []);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
+
+  async function loadVisas(pageToLoad = page) {
+  setLoading(true);
+  try {
+    const qs = new URLSearchParams();
+    qs.set("page", String(pageToLoad));
+    qs.set("limit", String(limit));
+
+    const data = await apiFetch(`/api/visa?${qs.toString()}`);
+    setVisas(data.visaApplications || []);
+    setPagination(
+      data.pagination || { page: pageToLoad, totalPages: 1, total: 0, limit }
+    );
+  } finally {
+    setLoading(false);
+  }
   }
 
   useEffect(() => {
-    loadVisas().catch(console.error);
+    loadVisas(1).catch(console.error);
   }, []);
+
+  useEffect(() => {
+  loadVisas(page).catch(console.error);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
 
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -177,16 +209,29 @@ export default function VisaProcessingPage() {
         </table>
 
         <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-500">
-          <span>Showing {filtered.length} visa applications</span>
+          <span>
+            Page {pagination.page} of {pagination.totalPages} • Total {pagination.total} visas
+          </span>
+
           <div className="flex gap-2">
-            <button className="px-3 py-1 border rounded-lg" disabled>
+            <button
+              className="px-3 py-1 border rounded-lg disabled:opacity-50"
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page <= 1}
+            >
               Previous
             </button>
-            <button className="px-3 py-1 border rounded-lg" disabled>
+
+            <button
+              className="px-3 py-1 border rounded-lg disabled:opacity-50"
+              onClick={() => setPage((p) => Math.min(p + 1, pagination.totalPages))}
+              disabled={page >= pagination.totalPages}
+            >
               Next
             </button>
           </div>
         </div>
+
       </div>
 
       {/* Add Modal */}
