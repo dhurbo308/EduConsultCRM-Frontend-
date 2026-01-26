@@ -325,6 +325,7 @@ function VisaRow({ v, menuOpenId, setMenuOpenId, onEdit, onDelete }) {
           <div ref={menuRef} className="relative">
             <button
               onClick={() => setMenuOpenId(open ? null : v._id)}
+              className="p-1 rounded-md hover:bg-gray-200"
               title="More"
             >
               <MoreVertical size={16} className="cursor-pointer hover:text-blue-600" />

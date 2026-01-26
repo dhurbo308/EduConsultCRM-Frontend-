@@ -263,9 +263,9 @@ export default function StudentsPage() {
                     <button
                       type="button"
                       onClick={() => setMenuOpenId((prev) => (prev === s._id ? null : s._id))}
-                      className="p-1 rounded-md hover:bg-gray-100"
+                      className="p-1 rounded-md hover:bg-gray-200"
                     >
-                      <MoreVertical size={16} className="cursor-pointer" />
+                      <MoreVertical size={16} className="cursor-pointer hover:text-blue-600" />
                     </button>
 
                     {/* Dropdown */}

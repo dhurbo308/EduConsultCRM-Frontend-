@@ -414,8 +414,8 @@ export default function DashboardPage() {
                       className={`h-full ${item.color} rounded-lg flex items-center justify-between px-3 text-white text-sm font-medium`}
                       style={{ width: item.width }}
                     >
-                      <span>{item.value}</span>
-                      {item.percent && <span>{item.percent}</span>}
+                      <span className="text-black">{item.value}</span>
+                      {item.percent && <span className="text-black">{item.percent}</span>}
                     </div>
                   </div>
                 </div>
@@ -444,25 +444,7 @@ export default function DashboardPage() {
               <div className="text-sm text-gray-500 py-6">Loading activity...</div>
             ) : (
               <div className="space-y-4">
-                {/* {activities.map((item, idx) => (
-                  <div key={item._id || idx} className="flex gap-3">
-                    <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                      <Check size={16} />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-sm text-black">
-                        {item.title || "activity"}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {item.desc || item.description || "-"}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        {formatActivityTime(item.at || item.createdAt || item.time)}
-                      </p>
-                    </div>
-                  </div>
-                ))} */}
-
+                
                 {activities.map((item) => (
                   <div key={item._id} className="flex gap-3">
                     <div className="h-8 w-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">

@@ -283,12 +283,13 @@ export default function ApplicationsPage() {
                         <button
                           type="button"
                           title="More"
+                          className=" p-1 rounded-md hover:bg-gray-200"
                           onClick={(e) => {
                             e.stopPropagation();
                             setMenuOpenId((prev) => (prev === app._id ? null : app._id));
                           }}
                         >
-                          <MoreVertical size={16} className="cursor-pointer text-gray-500" />
+                          <MoreVertical size={16} className="cursor-pointer text-gray-500 hover:text-blue-600" />
                         </button>
 
                         {menuOpenId === app._id && (
