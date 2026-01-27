@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { apiFetch } from "@/app/lib/api";
-
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle,
@@ -17,7 +17,8 @@ import {
 
 export default function StudentDetailsPage() {
   const { id } = useParams();
-
+  // console.log("id",id)
+ 
   const [activeTab, setActiveTab] = useState("overview");
 
   const [student, setStudent] = useState(null);
@@ -168,7 +169,7 @@ export default function StudentDetailsPage() {
       )}
 
       {activeTab === "tasks" && (
-        <TasksNotesSection tasks={tasks} onAdd={() => setOpenTaskModal(true)} />
+        <TasksNotesSection tasks={tasks} studentId={id} onAdd={() => setOpenTaskModal(true)} />
       )}
 
       {/* ================= MODALS ================= */}
@@ -1090,7 +1091,62 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
 
 /* ================= TASKS ================= */
 
-function TasksNotesSection({ tasks, onAdd }) {
+// function TasksNotesSection({ tasks, onAdd }) {
+//   return (
+//     <div className="bg-white border rounded-2xl p-6 mt-6">
+//       <div className="flex items-center justify-between">
+//         <h2 className="text-lg font-semibold text-gray-900">Tasks & Reminders</h2>
+
+//         <button
+//           onClick={onAdd}
+//           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+//         >
+//           + Add Task
+//         </button>
+//       </div>
+
+//       {tasks.length === 0 ? (
+//         <div className="h-40 flex items-center justify-center text-sm text-gray-400">
+//           No tasks or reminders added yet
+//         </div>
+//       ) : (
+//         <div className="mt-4 space-y-3">
+//           {tasks.map((t) => (
+//             <div key={t._id} className="border rounded-xl px-4 py-3 flex items-start justify-between">
+//               <div>
+//                 <p className="font-semibold text-gray-900">{t.title || "—"}</p>
+//                 <div className="text-xs text-gray-500 flex items-center gap-2 mt-1">
+//                   <span className={`px-2 py-0.5 rounded-full ${priorityPill(t.priority)}`}>
+//                     {t.priority || "—"}
+//                   </span>
+//                   <span className="flex items-center gap-1">
+//                     <Calendar size={14} />
+//                     {t.dueDate || "—"}
+//                   </span>
+//                   {t.reminder ? <span className="text-green-600">Reminder</span> : null}
+//                 </div>
+//               </div>
+//              {/* "View" Button to navigate to Task Details page with studentId and taskId */}
+//               <button
+//                 className="text-blue-600 text-sm cursor-pointer"
+//                 onClick={() => router.push(`/students/${id}/tasks/${t._id}`)}  // Navigate to task details page
+//               >
+//                 View
+//               </button>
+
+
+//               <button className="text-blue-600 text-sm cursor-pointer">View</button>
+//             </div>
+//           ))}
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+function TasksNotesSection({ tasks, onAdd, studentId }) {  // Pass studentId as a prop
+  const router = useRouter();
+
   return (
     <div className="bg-white border rounded-2xl p-6 mt-6">
       <div className="flex items-center justify-between">
@@ -1126,7 +1182,13 @@ function TasksNotesSection({ tasks, onAdd }) {
                 </div>
               </div>
 
-              <button className="text-blue-600 text-sm cursor-pointer">View</button>
+              {/* "View" Button to navigate to Task Details page with studentId and taskId */}
+              <button
+                className="text-blue-600 text-sm cursor-pointer"
+                onClick={() => router.push(`/students/${studentId}/task/${t._id}`)}  // Navigate to task details page
+              >
+                View
+              </button>
             </div>
           ))}
         </div>
