@@ -279,7 +279,7 @@ function VisaRow({ v, menuOpenId, setMenuOpenId, onEdit, onDelete }) {
   }, [open, setMenuOpenId]);
 
   return (
-    <tr className="hover:bg-gray-50">
+    <tr className="hover:bg-gray-100 border-b border-gray-300">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">

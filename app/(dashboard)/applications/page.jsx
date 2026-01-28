@@ -231,7 +231,7 @@ export default function ApplicationsPage() {
 
             {!loading &&
               filtered.map((app) => (
-                <tr key={app._id} className="hover:bg-gray-50">
+                <tr key={app._id} className="hover:bg-gray-100 border-b border-gray-300">
                   {/* Student */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -442,7 +442,7 @@ function EditApplicationModal({ app, onClose, onSave }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div className="w-full max-w-lg bg-white rounded-2xl border shadow-sm">
-        <div className="px-5 py-4 border-b flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Edit Application</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
             <X size={18} />
@@ -515,7 +515,7 @@ function EditApplicationModal({ app, onClose, onSave }) {
           </div>
         </div>
 
-        <div className="px-5 py-4 border-t flex justify-end gap-2">
+        <div className="px-5 py-4 border-t border-gray-300 flex justify-end gap-2">
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-lg border text-sm text-gray-800"

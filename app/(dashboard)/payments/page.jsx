@@ -141,7 +141,7 @@ export default function PaymentsPage() {
 
             {!loading &&
               payments.map((p) => (
-                <tr key={p._id} className="hover:bg-gray-50">
+                <tr key={p._id} className="hover:bg-gray-100 border-b border-gray-300">
                   {/* Student */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -243,7 +243,7 @@ export default function PaymentsPage() {
 
 function SummaryCard({ title, value, sub, color, bg, icon }) {
   return (
-    <div className="bg-white border rounded-2xl p-4 flex justify-between">
+    <div className="bg-white border border-gray-300 rounded-2xl p-4 flex justify-between">
       <div>
         <p className="text-sm text-gray-500">{title}</p>
         <p className={`text-xl font-semibold mt-1 ${color}`}>{value}</p>

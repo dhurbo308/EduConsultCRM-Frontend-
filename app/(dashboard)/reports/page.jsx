@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Card, CardContent } from "@/app/components/ui/Card";
 import { Download, FileDown, ArrowDownToLine, Funnel } from "lucide-react";
 import { apiFetch } from "@/app/lib/api";
+import html2canvas from "html2canvas";
 
 import {
   ResponsiveContainer,
@@ -41,6 +42,10 @@ export default function ReportsPage() {
   const [revenueData, setRevenueData] = useState([]);
   const [counselorPerformance, setCounselorPerformance] = useState([]);
 
+  const barChartRef = useRef();
+  const pieChartRef = useRef();
+  
+
   async function loadSummary() {
     setLoading(true);
     setErr("");
@@ -73,7 +78,48 @@ export default function ReportsPage() {
     );
   }, [query, countryAdmissions]);
 
+//--------------------Download helper--------------------------//
   const handleExportPDF = () => window.print();
+  // Download Chart as PNG
+  async function downloadChart(ref, filename) {
+    if (!ref.current) return;
+
+    const canvas = await html2canvas(ref.current);
+    const link = document.createElement("a");
+
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  // Download Table CSV
+  function downloadCounselorCSV() {
+    const headers = [
+      "Counselor",
+      "Total Students",
+      "Visa Approved",
+      "Success Rate",
+      "Revenue",
+    ];
+
+    const rows = counselorPerformance.map((c) => [
+      c.name,
+      c.students,
+      c.approved,
+      c.successRate + "%",
+      c.revenue,
+    ]);
+
+    let csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers, ...rows].map((e) => e.join(",")).join("\n");
+
+    const link = document.createElement("a");
+    link.href = encodeURI(csvContent);
+    link.download = "counselor-performance.csv";
+    link.click();
+  }
+
 
   return (
     <main className="space-y-6">
@@ -96,7 +142,7 @@ export default function ReportsPage() {
 
           <button
             className="border border-gray-300 bg-white text-gray-700 px-4 py-1 rounded-2xl text-sm flex items-center gap-2"
-            onClick={() => alert("Advanced Filters UI can be added next ✅")}
+            onClick={() => alert("Advanced Filters UI can be added next ")}
           >
             <Funnel size={16} />
             Advanced Filters
@@ -128,14 +174,16 @@ export default function ReportsPage() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-black">Counselor Performance</h2>
 
-                <button className="p-2 rounded-lg hover:bg-gray-50" title="Download">
+                <button className="p-2 rounded-lg hover:bg-gray-50" title="Download" 
+                  onClick={downloadCounselorCSV}
+                >
                   <Download size={18} className="text-gray-600" />
                 </button>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-gray-500 border-b">
+                  <thead className="text-gray-500 border-b border-gray-300">
                     <tr>
                       <th className="text-left py-3">Counselor</th>
                       <th className="text-left py-3">Total Students</th>
@@ -148,7 +196,7 @@ export default function ReportsPage() {
 
                   <tbody className="divide-y">
                     {counselorPerformance.map((c) => (
-                      <tr key={c._id || c.name} className="hover:bg-gray-50">
+                      <tr key={c._id || c.name} className="hover:bg-gray-100 border-b border-gray-300">
                         <td className="py-3">
                           <div className="flex items-center gap-3">
                             <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
@@ -204,13 +252,13 @@ export default function ReportsPage() {
                   <button
                     className="p-2 rounded-lg hover:bg-gray-50"
                     title="Download chart"
-                    onClick={() => alert("Chart download can be added next ✅")}
+                    onClick={()=>downloadChart(barChartRef, "country-admissions.png")}
                   >
                     <ArrowDownToLine size={18} className="text-gray-600" />
                   </button>
                 </div>
 
-                <div className="h-72">
+                <div ref={barChartRef} className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={filteredCountryAdmissions}>
                       <CartesianGrid strokeDasharray="4 4" />
@@ -235,13 +283,13 @@ export default function ReportsPage() {
                   <button
                     className="p-2 rounded-lg hover:bg-gray-50"
                     title="Download chart"
-                    onClick={() => alert("Chart download can be added next ✅")}
+                    onClick={() => downloadChart(pieChartRef, "visa-success.png")}
                   >
                     <ArrowDownToLine size={18} className="text-gray-600" />
                   </button>
                 </div>
 
-                <VisaPie data={visaStatuses} />
+                <VisaPie data={visaStatuses} chartRef={pieChartRef} />
               </CardContent>
             </Card>
           </div>
@@ -282,10 +330,10 @@ export default function ReportsPage() {
 
 /* ------------------ Pie Chart Component ------------------ */
 
-function VisaPie({ data }) {
+function VisaPie({ data , chartRef}) {
   return (
-    <div className="h-72 flex flex-col items-center justify-center gap-2">
-      <div className="w-full h-60">
+    <div  className="h-72 flex flex-col items-center justify-center gap-2">
+      <div ref={chartRef} className="w-full h-60">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -320,3 +368,6 @@ function VisaPie({ data }) {
     </div>
   );
 }
+
+
+

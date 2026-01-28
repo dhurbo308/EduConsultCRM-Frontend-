@@ -141,7 +141,7 @@ export default function SettingsPage() {
 
       <div className="flex gap-6">
         {/* LEFT SIDEBAR */}
-        <div className="w-64 bg-white border rounded-2xl p-4 h-fit">
+        <div className="w-64 bg-white border border-gray-200 rounded-2xl p-4 h-fit">
           <nav className="space-y-2">
             <SidebarItem
               icon={<Globe size={18} />}
@@ -183,7 +183,7 @@ export default function SettingsPage() {
         </div>
 
         {/* RIGHT CONTENT */}
-        <div className="flex-1 bg-white border rounded-2xl p-6">
+        <div className="flex-1 bg-white border border-gray-200 rounded-2xl p-6">
           {loading && (
             <div className="text-sm text-gray-500">Loading...</div>
           )}
@@ -252,7 +252,7 @@ function CountriesTable({ countries, onReload }) {
       </div>
 
       <table className="w-full text-sm">
-        <thead className="text-gray-500 border-b">
+        <thead className="text-gray-500 border-b border-gray-300">
           <tr>
             <th className="text-left py-2">COUNTRY NAME</th>
             <th className="text-left py-2">ACTIVE STUDENTS</th>
@@ -263,7 +263,7 @@ function CountriesTable({ countries, onReload }) {
 
         <tbody className="divide-y">
           {countries.map((c) => (
-            <tr key={c._id} className="hover:bg-gray-50">
+            <tr key={c._id} className="hover:bg-gray-100 border-b border-gray-300">
               <td className="py-2 font-medium text-gray-900">{c.name}</td>
               <td className="py-2 font-medium text-gray-900">{c.students}</td>
 
@@ -417,7 +417,7 @@ function UniversitiesTable({ universities, countries, onReload }) {
       </div>
 
       <table className="w-full text-sm">
-        <thead className="text-gray-500 border-b">
+        <thead className="text-gray-500 border-b border-gray-300">
           <tr>
             <th className="text-left py-2">UNIVERSITY NAME</th>
             <th className="text-left py-2">COUNTRY</th>
@@ -431,7 +431,7 @@ function UniversitiesTable({ universities, countries, onReload }) {
           {universities.map((u) => {
             const c = countryMap.get(String(u.countryId?._id || u.countryId));
             return (
-              <tr key={u._id} className="hover:bg-gray-50">
+              <tr key={u._id} className="hover:bg-gray-100 border-b border-gray-300">
                 <td className="py-2 font-medium text-gray-900">{u.name}</td>
                 <td className="py-2 text-gray-900">{c?.name || "-"}</td>
                 <td className="py-2 font-medium text-gray-900">{u.applications}</td>
@@ -654,7 +654,7 @@ function UsersRolesTable() {
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-gray-500 border-b">
+          <thead className="text-gray-500 border-b border-gray-300">
             <tr>
               <th className="text-left py-2">Name</th>
               <th className="text-left py-2">Email</th>
@@ -675,7 +675,7 @@ function UsersRolesTable() {
 
             {!loading &&
               users.map((u) => (
-                <tr key={u._id} className="hover:bg-gray-50">
+                <tr key={u._id} className="hover:bg-gray-100 border-b border-gray-300">
                   {/* Name */}
                   <td className="py-2">
                     <div className="flex items-center gap-3">
@@ -812,7 +812,7 @@ function AddUserModal({ onClose, onCreated }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div className="w-full max-w-lg bg-white rounded-2xl border shadow-sm">
-        <div className="px-5 py-4 border-b flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Add User</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700" type="button">
             <X size={18} />
@@ -878,7 +878,7 @@ function AddUserModal({ onClose, onCreated }) {
           </div>
         </div>
 
-        <div className="px-5 py-4 border-t flex justify-end gap-2">
+        <div className="px-5 py-4 border-t border-gray-300 flex justify-end gap-2">
           <button onClick={onClose} className="px-4 py-2 rounded-lg border text-sm text-gray-800" disabled={saving}>
             Cancel
           </button>
@@ -1090,7 +1090,7 @@ function PermissionsTable({ permissions, setPermissions }) {
       </div>
 
       <table className="w-full text-sm">
-        <thead className="text-gray-500 border-b">
+        <thead className="text-gray-500 border-b border-gray-300">
           <tr>
             <th className="text-left py-2">MODULE</th>
             {ROLES.map((r) => (
@@ -1103,7 +1103,7 @@ function PermissionsTable({ permissions, setPermissions }) {
 
         <tbody className="divide-y">
           {MODULES.map((module) => (
-            <tr key={module} className="hover:bg-gray-50">
+            <tr key={module} className="hover:bg-gray-100 border-b border-gray-300">
               <td className="py-2 font-medium text-gray-900">{module}</td>
 
               {ROLES.map((role) => (
@@ -1146,7 +1146,7 @@ function ModalShell({ title, onClose, children }) {
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-lg border shadow-sm">
-        <div className="px-5 py-4 border-b flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-800">
             <X size={18} />

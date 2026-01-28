@@ -19,7 +19,7 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 bg-white border-r sticky top-0 h-screen flex-col">
+      <aside className="hidden md:flex w-64 bg-white border-r border-gray-300 sticky top-0 h-screen flex-col">
         <div className="flex  gap-2 mx-auto">
         <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm my-auto">
             <GraduationCap className="text-white" size={28} />

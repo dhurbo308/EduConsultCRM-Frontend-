@@ -31,13 +31,21 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { Search,Menu} from "lucide-react";
 import { apiFetch } from "@/app/lib/api";  // Assuming you have an apiFetch function to handle API calls.
 
 export default function Topbar({ onMenuClick }) {
   const [searchQuery, setSearchQuery] = useState(""); // State to track search query
   const [searchResults, setSearchResults] = useState({ students: [], applications: [] });
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    apiFetch("/api/dashboard/notifications").then((data) =>
+      setNotifications(data.reminders)
+    );
+  }, []);
+
 
   // Function to handle the search query and fetch results
   const handleSearch = async (e) => {
@@ -91,6 +99,32 @@ export default function Topbar({ onMenuClick }) {
             onChange={handleSearch}
           />
         </div>
+
+        <div className="relative">
+            <button className="p-2 rounded-lg bg-gray-100">
+              🔔
+            </button>
+
+            <div className="absolute right-0 mt-1 w-50 bg-white shadow rounded-xl p-1">
+              <h3 className="font-semibold mb-1">Reminders</h3>
+
+              {notifications.length === 0 ? (
+                <p className="text-gray-400 text-sm">
+                  No upcoming reminders
+                </p>
+              ) : (
+                notifications.map((n) => (
+                  <div key={n._id} className="border-b border-gray-300 py-2">
+                    <p className="text-sm font-medium">{n.purpose}</p>
+                    <p className="text-xs text-gray-500">
+                      {n.date} • {n.timeSlot}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+        </div>
+
       </div>
 
       {/* Display Search Results */}
@@ -132,6 +166,10 @@ export default function Topbar({ onMenuClick }) {
           )}
         </div>
       )}
+
+      
+
+
     </div>
   );
 }

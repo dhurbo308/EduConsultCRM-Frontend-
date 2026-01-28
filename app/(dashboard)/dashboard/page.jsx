@@ -306,7 +306,7 @@ export default function DashboardPage() {
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
+                  <tr className="text-left text-gray-500 border-b border-gray-300">
                     <th className="pb-2">Task</th>
                     <th className="pb-2">Due Date</th>
                     <th className="pb-2">Priority</th>
@@ -317,7 +317,7 @@ export default function DashboardPage() {
                 <tbody className="divide-y">
                   
                   {tasks.map((task) => (
-                    <tr key={task._id}>
+                    <tr key={task._id} className="border-b border-gray-300">
                       <td className="py-3">
                         <p className="font-medium text-black">{task.title}</p>
                         <p className="text-gray-500 text-xs">

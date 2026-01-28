@@ -69,7 +69,7 @@ export default function ApplicationDetailsPage() {
       </div>
 
       {/* Card */}
-      <div className="bg-white border rounded-2xl p-6 space-y-4">
+      <div className="bg-white border border-gray-300 rounded-2xl p-6 space-y-4">
         <Row label="Student" value={student?.name || "-"} />
         <Row label="Email" value={student?.email || "-"} />
         <Row label="Country" value={appData.country || "-"} />
@@ -94,7 +94,7 @@ export default function ApplicationDetailsPage() {
 
 function Row({ label, value }) {
   return (
-    <div className="flex items-start justify-between gap-6 border-b last:border-b-0 pb-3 last:pb-0">
+    <div className="flex items-start justify-between gap-6 border-b border-gray-300 last:border-b-0 pb-3 last:pb-0">
       <p className="text-sm text-gray-500">{label}</p>
       <p className="text-sm font-medium text-gray-900 text-right">{value}</p>
     </div>

@@ -194,7 +194,7 @@ export default function StudentsPage() {
           <tbody className="divide-y">
             {students.map((s) => (
               
-              <tr key={s._id} className="hover:bg-gray-50">
+              <tr key={s._id} className="border-b border-gray-300 hover:bg-gray-100">
                 <td className="px-4 py-3">
                   <input type="checkbox" />
                 </td>

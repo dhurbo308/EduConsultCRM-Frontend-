@@ -39,13 +39,13 @@ export default function VisaDetailsPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <Link href="/visa-processing" className="text-blue-600 underline">
+      <Link href="/visa-processing" className="text-blue-600">
         ← Back
       </Link>
 
       <h1 className="text-2xl font-semibold text-gray-900">Visa Details</h1>
 
-      <div className="bg-white border rounded-xl p-4 space-y-2">
+      <div className="bg-white border border-gray-300 rounded-xl p-4 space-y-2">
         <p className="text-gray-800">
           <span className="text-gray-500">Student:</span>{" "}
           {visa.studentId?.name || "-"} ({visa.studentId?.email || "-"})

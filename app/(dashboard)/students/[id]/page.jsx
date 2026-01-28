@@ -17,6 +17,7 @@ import {
 
 export default function StudentDetailsPage() {
   const { id } = useParams();
+  const router =useRouter();
   // console.log("id",id)
  
   const [activeTab, setActiveTab] = useState("overview");
@@ -25,6 +26,8 @@ export default function StudentDetailsPage() {
   const [applications, setApplications] = useState([]);
   const [payments, setPayments] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [reminders, setReminders] = useState([]); 
+
 
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
@@ -36,23 +39,26 @@ export default function StudentDetailsPage() {
   const [openAcademicModal, setOpenAcademicModal] = useState(false);
   const [openDocumentModal, setOpenDocumentModal] = useState(false);
   const [openStageModal, setOpenStageModal] = useState(false);
+  
 
-  async function loadAll() {
+  async function loadAll(){
     setErr("");
     setLoading(true);
     try {
       const s = await apiFetch(`/api/students/${id}`);
       setStudent(s.student);
 
-      const [a, p, t] = await Promise.all([
+      const [a, p, t, r] = await Promise.all([
         apiFetch(`/api/students/${id}/applications`),
         apiFetch(`/api/students/${id}/payments`),
         apiFetch(`/api/students/${id}/tasks`),
+        apiFetch(`/api/students/${id}/reminders`),
       ]);
 
       setApplications(a.applications || []);
       setPayments(p.payments || []);
       setTasks(t.tasks || []);
+      setReminders(r.reminders || []);
     } catch (e) {
       setErr(e.message || "Failed to load student");
     } finally {
@@ -107,6 +113,11 @@ export default function StudentDetailsPage() {
         </div>
 
         <div className="flex gap-2 flex-wrap justify-end">
+          
+          <ActionButton
+            label="+ Add Reminder"
+            onClick={() => router.push(`/students/${id}/reminder`)}
+          />
           <ActionButton label="Update Stage" onClick={() => setOpenStageModal(true)} />
           <ActionButton label="+ Add Task" onClick={() => setOpenTaskModal(true)} />
           <ActionButton
@@ -118,8 +129,8 @@ export default function StudentDetailsPage() {
       </div>
 
       {/* ================= TABS ================= */}
-      <div className="border-b">
-        <div className="flex flex-wrap justify-between gap-6 text-sm px-6 bg-white py-2 rounded-lg">
+      <div className="">
+        <div className="flex flex-wrap justify-between gap-6 text-sm px-6 bg-white py-2 rounded-lg border-b-2 border-gray-300">
           <Tab label="Overview" value="overview" activeTab={activeTab} setActiveTab={setActiveTab} />
           <Tab label="Personal Info" value="personal" activeTab={activeTab} setActiveTab={setActiveTab} />
           <Tab label="Academic Background" value="academic" activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -127,6 +138,7 @@ export default function StudentDetailsPage() {
           <Tab label="Applications" value="applications" activeTab={activeTab} setActiveTab={setActiveTab} />
           <Tab label="Payments" value="payments" activeTab={activeTab} setActiveTab={setActiveTab} />
           <Tab label="Tasks & Notes" value="tasks" activeTab={activeTab} setActiveTab={setActiveTab} />
+          <Tab label="Reminders" value="reminders" activeTab={activeTab} setActiveTab={setActiveTab}/>
         </div>
       </div>
 
@@ -171,6 +183,11 @@ export default function StudentDetailsPage() {
       {activeTab === "tasks" && (
         <TasksNotesSection tasks={tasks} studentId={id} onAdd={() => setOpenTaskModal(true)} />
       )}
+
+      {activeTab === "reminders" && (
+        <ReminderSection reminders={reminders} />
+      )}
+
 
       {/* ================= MODALS ================= */}
       {openStageModal && student && (
@@ -238,6 +255,8 @@ export default function StudentDetailsPage() {
           }}
         />
       )}
+
+     
     </div>
   );
 }
@@ -254,7 +273,7 @@ function OverviewSection({ student, applicationsCount, dueTotal }) {
         <StatCard title="Payment Due" value={`BDT ${dueTotal}`} icon={<AlertCircle />} danger />
       </div>
 
-      <div className="bg-white border rounded-2xl p-6">
+      <div className="bg-white border border-gray-300 rounded-2xl p-6">
         <h2 className="font-semibold mb-4 text-black">Pipeline Progress</h2>
 
         <div className="relative pl-6 space-y-6">
@@ -280,7 +299,7 @@ function OverviewSection({ student, applicationsCount, dueTotal }) {
 
 function PersonalInfoSection({ student }) {
   return (
-    <div className="bg-white border rounded-2xl p-6 mt-6 relative">
+    <div className="bg-white border border-gray-300 rounded-2xl p-6 mt-6 relative">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-black">Personal Information</h2>
       </div>
@@ -314,7 +333,7 @@ function AcademicBackgroundSection({ student, onEdit }) {
   const a = student.academic || {};
   return (
     <div className="space-y-6 mt-6">
-      <div className="bg-white border rounded-2xl p-6 flex items-center justify-between">
+      <div className="bg-white border border-gray-300 rounded-2xl p-6 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Academic Background</h2>
         <button
           onClick={onEdit}
@@ -354,7 +373,7 @@ function AcademicBackgroundSection({ student, onEdit }) {
 
 function AcademicCard({ title, children }) {
   return (
-    <div className="bg-white border rounded-2xl p-6">
+    <div className="bg-white border border-gray-300 rounded-2xl p-6">
       <h3 className="text-base font-semibold text-gray-900 mb-4">{title}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 text-sm">
         {children}
@@ -420,7 +439,7 @@ function EditAcademicModal({ student, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-xl w-full  max-w-2xl shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b">
+        <div className="px-6 py-4 border-b border-gray-300">
           <h2 className="text-lg font-semibold text-gray-900">Edit Academic Background</h2>
         </div>
 
@@ -490,7 +509,7 @@ function DocumentsSection({ documents, onAdd }) {
   const pending = documents.filter((d) => d.status === "pending").length;
 
   return (
-    <div className="bg-white border rounded-2xl p-6 mt-6 space-y-4">
+    <div className="bg-white border border-gray-300 rounded-2xl p-6 mt-6 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Document Management</h2>
         <button
@@ -510,7 +529,7 @@ function DocumentsSection({ documents, onAdd }) {
           <div className="text-sm text-gray-400">No documents yet</div>
         ) : (
           documents.map((d, i) => (
-            <div key={i} className="border rounded-xl px-4 py-3 flex items-center justify-between">
+            <div key={i} className="border border-gray-300 rounded-xl px-4 py-3 flex items-center justify-between">
               <div>
                 <p className="font-semibold text-gray-900">{d.title}</p>
                 <p className="text-xs text-gray-500">
@@ -541,7 +560,7 @@ function DocumentsSection({ documents, onAdd }) {
 
 function DocumentRow({ title, count }) {
   return (
-    <div className="border rounded-xl px-4 py-3 flex items-center justify-between">
+    <div className="border border-gray-300 rounded-xl px-4 py-3 flex items-center justify-between">
       <p className="font-semibold text-gray-900">
         {title} ({count})
       </p>
@@ -588,7 +607,7 @@ function AddDocumentModal({ student, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-xl w-full  max-w-md shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b">
+        <div className="px-6 py-4 border-b border-gray-300">
           <h2 className="text-lg font-semibold text-gray-900">Add Document</h2>
         </div>
 
@@ -650,7 +669,7 @@ function AddDocumentModal({ student, onClose, onSaved }) {
 
 function ApplicationsSection({ applications, onAdd }) {
   return (
-    <div className="bg-white border rounded-2xl p-6 mt-6 space-y-4">
+    <div className="bg-white border border-gray-300 rounded-2xl p-6 mt-6 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">
           Applications ({applications.length})
@@ -758,7 +777,7 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-xl w-full max-w-md shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b">
+        <div className="px-6 py-4 border-b border-gray-300">
           <h2 className="text-lg font-semibold text-gray-900">Add Application</h2>
         </div>
 
@@ -868,7 +887,7 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
         <PaymentSummary title="Overdue" value={`BDT ${overdueTotal}`} color="text-red-600" border="border-red-200" />
       </div>
 
-      <div className="bg-white border rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-300 rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500">
             <tr>
@@ -1091,64 +1110,11 @@ function AddPaymentModal({ studentId, onClose, onSaved }) {
 
 /* ================= TASKS ================= */
 
-// function TasksNotesSection({ tasks, onAdd }) {
-//   return (
-//     <div className="bg-white border rounded-2xl p-6 mt-6">
-//       <div className="flex items-center justify-between">
-//         <h2 className="text-lg font-semibold text-gray-900">Tasks & Reminders</h2>
-
-//         <button
-//           onClick={onAdd}
-//           className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
-//         >
-//           + Add Task
-//         </button>
-//       </div>
-
-//       {tasks.length === 0 ? (
-//         <div className="h-40 flex items-center justify-center text-sm text-gray-400">
-//           No tasks or reminders added yet
-//         </div>
-//       ) : (
-//         <div className="mt-4 space-y-3">
-//           {tasks.map((t) => (
-//             <div key={t._id} className="border rounded-xl px-4 py-3 flex items-start justify-between">
-//               <div>
-//                 <p className="font-semibold text-gray-900">{t.title || "—"}</p>
-//                 <div className="text-xs text-gray-500 flex items-center gap-2 mt-1">
-//                   <span className={`px-2 py-0.5 rounded-full ${priorityPill(t.priority)}`}>
-//                     {t.priority || "—"}
-//                   </span>
-//                   <span className="flex items-center gap-1">
-//                     <Calendar size={14} />
-//                     {t.dueDate || "—"}
-//                   </span>
-//                   {t.reminder ? <span className="text-green-600">Reminder</span> : null}
-//                 </div>
-//               </div>
-//              {/* "View" Button to navigate to Task Details page with studentId and taskId */}
-//               <button
-//                 className="text-blue-600 text-sm cursor-pointer"
-//                 onClick={() => router.push(`/students/${id}/tasks/${t._id}`)}  // Navigate to task details page
-//               >
-//                 View
-//               </button>
-
-
-//               <button className="text-blue-600 text-sm cursor-pointer">View</button>
-//             </div>
-//           ))}
-//         </div>
-//       )}
-//     </div>
-//   );
-// }
-
 function TasksNotesSection({ tasks, onAdd, studentId }) {  // Pass studentId as a prop
   const router = useRouter();
 
   return (
-    <div className="bg-white border rounded-2xl p-6 mt-6">
+    <div className="bg-white border border-gray-300 rounded-2xl p-6 mt-6">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Tasks & Reminders</h2>
 
@@ -1167,7 +1133,7 @@ function TasksNotesSection({ tasks, onAdd, studentId }) {  // Pass studentId as 
       ) : (
         <div className="mt-4 space-y-3">
           {tasks.map((t) => (
-            <div key={t._id} className="border rounded-xl px-4 py-3 flex items-start justify-between">
+            <div key={t._id} className="border border-gray-300 rounded-xl px-4 py-3 flex items-start justify-between">
               <div>
                 <p className="font-semibold text-gray-900">{t.title || "—"}</p>
                 <div className="text-xs text-gray-500 flex items-center gap-2 mt-1">
@@ -1243,7 +1209,7 @@ function AddTaskModal({ studentId, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-xl w-full max-w-md shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b">
+        <div className="px-6 py-4 border-b border-gray-300">
           <h2 className="text-lg font-semibold text-gray-900">Add New Task</h2>
         </div>
 
@@ -1350,14 +1316,14 @@ function UpdateStageModal({ student, onClose, onUpdated }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-2xl w-full max-w-md shadow-lg overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Update Stage</h2>
           <button
             onClick={onClose}
             className="text-sm px-3 py-1 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
             disabled={loading}
           >
-            Close
+            X
           </button>
         </div>
 
@@ -1428,6 +1394,46 @@ function UpdateStageModal({ student, onClose, onUpdated }) {
   );
 }
 
+//* ================== Reminders ==================== */
+
+function ReminderSection({ reminders }) {
+  return (
+    <div className="bg-white border border-gray-300 rounded-2xl p-6 mt-6">
+      <h2 className="text-lg font-semibold text-black mb-4">
+        Reminders
+      </h2>
+
+      {reminders.length === 0 ? (
+        <p className="text-gray-400 text-sm">No reminders yet</p>
+      ) : (
+        <div className="space-y-3">
+          {reminders.map((r) => (
+            <div
+              key={r._id}
+              className="border border-gray-300 rounded-xl px-4 py-3"
+            >
+              <p className="font-semibold text-gray-900">
+                {r.purpose}
+              </p>
+
+              <p className="text-sm text-gray-500">
+                Date: {r.date} | Time: {r.timeSlot}
+              </p>
+
+              {r.notes && (
+                <p className="text-sm text-gray-600 mt-1">
+                  Notes: {r.notes}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 /* ================= SMALL UI HELPERS ================= */
 
 function Tab({ label, value, activeTab, setActiveTab }) {
@@ -1468,7 +1474,7 @@ function ActionButton({ label, icon, onClick }) {
 
 function StatCard({ title, value, icon, success, danger }) {
   return (
-    <div className="bg-white border rounded-2xl p-4 flex items-center justify-between">
+    <div className="bg-white border border-gray-300 rounded-2xl p-4 flex items-center justify-between">
       <div>
         <p className="text-sm text-gray-500">{title}</p>
         <p
