@@ -856,6 +856,19 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
 /* ================= PAYMENTS ================= */
 
 function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
+  async function handleDownloadReceipt(paymentId) {
+  const url = `http://localhost:5000/api/payments/${paymentId}/receipt`;
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `receipt-${paymentId}.pdf`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  }
+
+
   const pendingTotal = useMemo(() => {
     return (payments || [])
       .filter((p) => (p.status || "").toLowerCase() === "pending" || (p.status || "").toLowerCase() === "partial")
@@ -922,9 +935,26 @@ function PaymentsSection({ payments, paidTotal, dueTotal, onAdd }) {
                   <td className="px-4 py-3 text-gray-500">{p.dueDate || "—"}</td>
                   <td className="px-4 py-3 text-gray-900">{p.paidDate || "—"}</td>
                   <td className="px-4 py-3">
-                    <button className="text-gray-500 hover:text-blue-600" title="Download receipt (later)" onClick={()=> alert("Recipt download")}>
+                    {/* <button className="text-gray-500 hover:text-blue-600" title="Download receipt (later)" onClick={()=> alert("Recipt download")}>
                       <Download size={18} />
-                    </button>
+                    </button> */}
+                    {/* <button
+                      className="text-gray-500 hover:text-blue-600"
+                      title="Download Receipt"
+                      onClick={() => handleDownloadReceipt(p._id)}
+                    >
+                      <Download size={18} />
+                    </button> */}
+
+                    {p.status === "paid" && (
+                      <button
+                        onClick={() => handleDownloadReceipt(p._id)}
+                        className="text-gray-500 hover:text-blue-600"
+                      >
+                        <Download size={18} />
+                      </button>
+                    )}
+                    
                   </td>
                 </tr>
               ))

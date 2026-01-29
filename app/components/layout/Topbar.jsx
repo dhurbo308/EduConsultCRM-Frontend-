@@ -34,19 +34,12 @@
 import { useState,useEffect } from "react";
 import { Search,Menu} from "lucide-react";
 import { apiFetch } from "@/app/lib/api";  // Assuming you have an apiFetch function to handle API calls.
+import NotificationBell from "../notifications/NotificationBell";
 
 export default function Topbar({ onMenuClick }) {
   const [searchQuery, setSearchQuery] = useState(""); // State to track search query
   const [searchResults, setSearchResults] = useState({ students: [], applications: [] });
-  const [notifications, setNotifications] = useState([]);
-
-  useEffect(() => {
-    apiFetch("/api/dashboard/notifications").then((data) =>
-      setNotifications(data.reminders)
-    );
-  }, []);
-
-
+ 
   // Function to handle the search query and fetch results
   const handleSearch = async (e) => {
   const query = e.target.value;
@@ -99,43 +92,16 @@ export default function Topbar({ onMenuClick }) {
             onChange={handleSearch}
           />
         </div>
-
-        <div className="relative">
-            <button className="p-2 rounded-lg bg-gray-100">
-              🔔
-            </button>
-
-            <div className="absolute right-0 mt-1 w-50 bg-white shadow rounded-xl p-1">
-              <h3 className="font-semibold mb-1">Reminders</h3>
-
-              {notifications.length === 0 ? (
-                <p className="text-gray-400 text-sm">
-                  No upcoming reminders
-                </p>
-              ) : (
-                notifications.map((n) => (
-                  <div key={n._id} className="border-b border-gray-300 py-2">
-                    <p className="text-sm font-medium">{n.purpose}</p>
-                    <p className="text-xs text-gray-500">
-                      {n.date} • {n.timeSlot}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-        </div>
-
+        <NotificationBell/>
       </div>
 
       {/* Display Search Results */}
       {searchQuery && (
-        <div className="mt-4 p-4 bg-white border rounded-lg shadow-md">
-          <h3 className="font-semibold text-gray-700">Search Results:</h3>
-
+        <div className="mt-4 p-4 bg-white border border-gray-300 rounded-lg shadow-md">
           {/* Students Results */}
           {searchResults.students.length > 0 && (
             <div>
-              <h4 className="text-gray-600">Students:</h4>
+              <h4 className="text-blue-600">Students:</h4>
               <ul>
                 {searchResults.students.map((student) => (
                   <li key={student._id} className="text-sm text-gray-700">
@@ -149,7 +115,7 @@ export default function Topbar({ onMenuClick }) {
           {/* Applications Results */}
           {searchResults.applications.length > 0 && (
             <div className="mt-2">
-              <h4 className="text-gray-600">Applications:</h4>
+              <h4 className="text-blue-600">Applications:</h4>
               <ul>
                 {searchResults.applications.map((application) => (
                   <li key={application._id} className="text-sm text-gray-700">
@@ -166,9 +132,6 @@ export default function Topbar({ onMenuClick }) {
           )}
         </div>
       )}
-
-      
-
 
     </div>
   );

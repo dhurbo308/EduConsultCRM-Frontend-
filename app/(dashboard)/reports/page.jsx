@@ -140,13 +140,13 @@ export default function ReportsPage() {
             />
           </div>
 
-          <button
+          {/* <button
             className="border border-gray-300 bg-white text-gray-700 px-4 py-1 rounded-2xl text-sm flex items-center gap-2"
             onClick={() => alert("Advanced Filters UI can be added next ")}
           >
             <Funnel size={16} />
             Advanced Filters
-          </button>
+          </button> */}
 
           <button
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 rounded-2xl text-sm flex items-center gap-2"
@@ -210,7 +210,7 @@ export default function ReportsPage() {
                         <td className="py-3 text-gray-900">{c.approved}</td>
                         <td className="py-3 text-green-600 font-medium">{c.successRate}%</td>
                         <td className="py-3 text-gray-900">
-                          ৳{Number(c.revenue || 0).toLocaleString()}
+                          BDT {Number(c.revenue || 0).toLocaleString()}
                         </td>
 
                         <td className="py-3 w-48">

@@ -62,6 +62,18 @@ export default function PaymentsPage() {
     }
   }
 
+  async function handleDownloadReceipt(paymentId) {
+  const url = `http://localhost:5000/api/payments/${paymentId}/receipt`;
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `receipt-${paymentId}.pdf`;
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  }
+
   // --- summary cards from backend data ---
   const summary = useMemo(() => {
     const totalRevenue = payments
@@ -185,7 +197,7 @@ export default function PaymentsPage() {
                         size={18}
                         className="cursor-pointer text-gray-500 hover:text-blue-600"
                         title="Receipt (coming soon)"
-                        onClick={() => alert("Receipt download")}
+                        onClick={() => handleDownloadReceipt(p._id)}
                       />
                     ) : (
                       <button

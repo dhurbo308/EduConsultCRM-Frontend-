@@ -17,6 +17,8 @@ import StatCard from "@/app/components/dashboard/StatCard";
 import { Card, CardContent } from "@/app/components/ui/Card";
 import { apiFetch } from "@/app/lib/api";
 import { useRouter } from "next/navigation";
+import socket from "@/app/lib/socket";
+// import NotificationBell from "@/app/components/notifications/NotificationBell";
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
@@ -62,6 +64,14 @@ export default function DashboardPage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+  socket.on("reminderAlert", (data) => {
+    alert(data.message);
+  });
+
+  return () => socket.off("reminderAlert");
+  }, []);
 
   useEffect(() => {
     loadDashboard().catch(console.error);
@@ -122,6 +132,7 @@ export default function DashboardPage() {
           <p className="text-sm text-gray-500 mt-1">
             Welcome back! Here's what's happening today.
           </p>
+          {/* <NotificationBell/> */}
         </div>
 
         <div className="flex items-center gap-3">
@@ -187,7 +198,7 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Revenue This Month"
-          value={loading ? "..." : `৳${formatMoney(cards.revenueThisMonth)}`}
+          value={loading ? "..." : `Tk ${formatMoney(cards.revenueThisMonth)}`}
           change=""
           icon={<DollarSign size={18} />}
           iconBg="bg-yellow-50"
@@ -195,7 +206,7 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Pending Dues"
-          value={loading ? "..." : `৳${formatMoney(cards.pendingDues)}`}
+          value={loading ? "..." : `Tk ${formatMoney(cards.pendingDues)}`}
           change=""
           icon={<AlertCircle size={18} />}
           iconBg="bg-red-50"
