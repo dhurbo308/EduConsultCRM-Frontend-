@@ -13,6 +13,7 @@ import {
   Upload,
   Download,
   Calendar,
+  File,  
 } from "lucide-react";
 
 export default function StudentDetailsPage() {
@@ -328,9 +329,62 @@ function PersonalInfoSection({ student }) {
 }
 
 /* ================= ACADEMIC ================= */
+//main
+// function AcademicBackgroundSection({ student, onEdit }) {
+//   const a = student.academic || {};
+//   return (
+//     <div className="space-y-6 mt-6">
+//       <div className="bg-white border border-gray-300 rounded-2xl p-6 flex items-center justify-between">
+//         <h2 className="text-lg font-semibold text-gray-900">Academic Background</h2>
+//         <button
+//           onClick={onEdit}
+//           className="flex items-center gap-1 text-sm text-black bg-blue-100 px-3 py-1 rounded-lg"
+//         >
+//           ✎ Edit
+//         </button>
+//       </div>
+
+//       <AcademicCard title="Secondary School Certificate (SSC)">
+//         <AcademicItem label="Board" value={a.ssc?.board || "—"} />
+//         <AcademicItem label="Year" value={a.ssc?.year || "—"} />
+//         <AcademicItem label="GPA" value={a.ssc?.percentage || "—"} />
+//       </AcademicCard>
+
+//       <AcademicCard title="Higher Secondary Certificate (HSC)">
+//         <AcademicItem label="Board" value={a.hsc?.board || "—"} />
+//         <AcademicItem label="Year" value={a.hsc?.year || "—"} />
+//         <AcademicItem label="GPA" value={a.hsc?.percentage || "—"} />
+//       </AcademicCard>
+
+//       <AcademicCard title="Bachelor's Degree">
+//         <AcademicItem label="University" value={a.bachelor?.university || "—"} />
+//         <AcademicItem label="Degree" value={a.bachelor?.degree || "—"} />
+//         <AcademicItem label="Year" value={a.bachelor?.year || "—"} />
+//         <AcademicItem label="CGPA" value={a.bachelor?.cgpa || "—"} />
+//       </AcademicCard>
+
+//       <AcademicCard title="English Language Test">
+//         <AcademicItem label="Test Type" value={a.englishTest?.type || "—"} />
+//         <AcademicItem label="Overall Score" value={a.englishTest?.score || "—"} />
+//         <AcademicItem label="Test Date" value={a.englishTest?.date || "—"} />
+//       </AcademicCard>
+//     </div>
+//   );
+// }
 
 function AcademicBackgroundSection({ student, onEdit }) {
   const a = student.academic || {};
+
+  const hasAny =
+    a.secondary?.level ||
+    a.higherSecondary?.level ||
+    a.diploma?.title ||
+    a.bachelor?.degree ||
+    a.master?.degree ||
+    a.englishTest?.type ||
+    a.englishTest?.score ||
+    a.englishTest?.date;
+
   return (
     <div className="space-y-6 mt-6">
       <div className="bg-white border border-gray-300 rounded-2xl p-6 flex items-center justify-between">
@@ -343,30 +397,77 @@ function AcademicBackgroundSection({ student, onEdit }) {
         </button>
       </div>
 
-      <AcademicCard title="Secondary School Certificate (SSC)">
-        <AcademicItem label="Board" value={a.ssc?.board || "—"} />
-        <AcademicItem label="Year" value={a.ssc?.year || "—"} />
-        <AcademicItem label="GPA" value={a.ssc?.percentage || "—"} />
-      </AcademicCard>
+      {!hasAny ? (
+        <div className="bg-white border border-gray-300 rounded-2xl p-6 text-sm text-gray-500">
+          No academic information added yet.
+        </div>
+      ) : null}
 
-      <AcademicCard title="Higher Secondary Certificate (HSC)">
-        <AcademicItem label="Board" value={a.hsc?.board || "—"} />
-        <AcademicItem label="Year" value={a.hsc?.year || "—"} />
-        <AcademicItem label="GPA" value={a.hsc?.percentage || "—"} />
-      </AcademicCard>
+      {/* Secondary */}
+      {a.secondary?.level ? (
+        <AcademicCard title="Secondary Education (SSC / O Level / Dakhil / Vocational)">
+          <AcademicItem label="Level" value={a.secondary.level || "—"} />
+          <AcademicItem label="Group" value={a.secondary.group || "—"} />
+          <AcademicItem label="Board" value={a.secondary.board || "—"} />
+          <AcademicItem label="Year" value={a.secondary.year || "—"} />
+          <AcademicItem label="Result (GPA/Grade)" value={a.secondary.result || "—"} />
+        </AcademicCard>
+      ) : null}
 
-      <AcademicCard title="Bachelor's Degree">
-        <AcademicItem label="University" value={a.bachelor?.university || "—"} />
-        <AcademicItem label="Degree" value={a.bachelor?.degree || "—"} />
-        <AcademicItem label="Year" value={a.bachelor?.year || "—"} />
-        <AcademicItem label="CGPA" value={a.bachelor?.cgpa || "—"} />
-      </AcademicCard>
+      {/* Higher Secondary */}
+      {a.higherSecondary?.level ? (
+        <AcademicCard title="Higher Secondary (HSC / A Level / Alim / Vocational)">
+          <AcademicItem label="Level" value={a.higherSecondary.level || "—"} />
+          <AcademicItem label="Group" value={a.higherSecondary.group || "—"} />
+          <AcademicItem label="Board" value={a.higherSecondary.board || "—"} />
+          <AcademicItem label="Year" value={a.higherSecondary.year || "—"} />
+          <AcademicItem label="Result (GPA/Grade)" value={a.higherSecondary.result || "—"} />
+        </AcademicCard>
+      ) : null}
 
-      <AcademicCard title="English Language Test">
-        <AcademicItem label="Test Type" value={a.englishTest?.type || "—"} />
-        <AcademicItem label="Overall Score" value={a.englishTest?.score || "—"} />
-        <AcademicItem label="Test Date" value={a.englishTest?.date || "—"} />
-      </AcademicCard>
+      {/* Diploma */}
+      {a.diploma?.title ? (
+        <AcademicCard title="Diploma (After SSC)">
+          <AcademicItem label="Type" value={a.diploma.type || "—"} />
+          <AcademicItem label="Title" value={a.diploma.title || "—"} />
+          <AcademicItem label="Institute" value={a.diploma.institute || "—"} />
+          <AcademicItem label="Subject" value={a.diploma.subject || "—"} />
+          <AcademicItem label="Year" value={a.diploma.year || "—"} />
+          <AcademicItem label="Result" value={a.diploma.result || "—"} />
+        </AcademicCard>
+      ) : null}
+
+      {/* Bachelor */}
+      {a.bachelor?.degree ? (
+        <AcademicCard title="Bachelor Degree">
+          <AcademicItem label="Type" value={a.bachelor.type || "—"} />
+          <AcademicItem label="Degree" value={a.bachelor.degree || "—"} />
+          <AcademicItem label="Major" value={a.bachelor.major || "—"} />
+          <AcademicItem label="University" value={a.bachelor.university || "—"} />
+          <AcademicItem label="Year" value={a.bachelor.year || "—"} />
+          <AcademicItem label="Result (CGPA/Grade)" value={a.bachelor.result || "—"} />
+        </AcademicCard>
+      ) : null}
+
+      {/* Master (only show if bachelor exists and master exists) */}
+      {a.bachelor?.degree && a.master?.degree ? (
+        <AcademicCard title="Master Degree">
+          <AcademicItem label="Degree" value={a.master.degree || "—"} />
+          <AcademicItem label="Major" value={a.master.major || "—"} />
+          <AcademicItem label="University" value={a.master.university || "—"} />
+          <AcademicItem label="Year" value={a.master.year || "—"} />
+          <AcademicItem label="Result" value={a.master.result || "—"} />
+        </AcademicCard>
+      ) : null}
+
+      {/* English Test */}
+      {(a.englishTest?.type || a.englishTest?.score || a.englishTest?.date) ? (
+        <AcademicCard title="English Language Test">
+          <AcademicItem label="Test Type" value={a.englishTest.type || "—"} />
+          <AcademicItem label="Score" value={a.englishTest.score || "—"} />
+          <AcademicItem label="Test Date" value={a.englishTest.date || "—"} />
+        </AcademicCard>
+      ) : null}
     </div>
   );
 }
@@ -389,45 +490,191 @@ function AcademicItem({ label, value }) {
     </div>
   );
 }
+//main
+// function EditAcademicModal({ student, onClose, onSaved }) {
+//   const [form, setForm] = useState({
+//     sscBoard: student.academic?.ssc?.board || "",
+//     sscYear: student.academic?.ssc?.year || "",
+//     sscPercentage: student.academic?.ssc?.percentage || "",
+
+//     hscBoard: student.academic?.hsc?.board || "",
+//     hscYear: student.academic?.hsc?.year || "",
+//     hscPercentage: student.academic?.hsc?.percentage || "",
+
+//     bUni: student.academic?.bachelor?.university || "",
+//     bDegree: student.academic?.bachelor?.degree || "",
+//     bYear: student.academic?.bachelor?.year || "",
+//     bCgpa: student.academic?.bachelor?.cgpa || "",
+
+//     enType: student.academic?.englishTest?.type || "",
+//     enScore: student.academic?.englishTest?.score || "",
+//     enDate: student.academic?.englishTest?.date || "",
+//   });
+
+//   const [loading, setLoading] = useState(false);
+//   const [err, setErr] = useState("");
+
+//   async function save() {
+//     setErr("");
+//     setLoading(true);
+//     try {
+//       await apiFetch(`/api/students/${student._id}`, {
+//         method: "PATCH",
+//         body: JSON.stringify({
+//           academic: {
+//             ssc: { board: form.sscBoard, year: form.sscYear, percentage: form.sscPercentage },
+//             hsc: { board: form.hscBoard, year: form.hscYear, percentage: form.hscPercentage },
+//             bachelor: { university: form.bUni, degree: form.bDegree, year: form.bYear, cgpa: form.bCgpa },
+//             englishTest: { type: form.enType, score: form.enScore, date: form.enDate },
+//           },
+//         }),
+//       });
+//       await onSaved?.();
+//     } catch (e) {
+//       setErr(e.message || "Failed to save academic info");
+//     } finally {
+//       setLoading(false);
+//     }
+//   }
+
+//   return (
+//     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+//       <div className="bg-white rounded-xl w-full  max-w-2xl shadow-lg overflow-hidden">
+//         <div className="px-6 py-4 border-b border-gray-300">
+//           <h2 className="text-lg font-semibold text-gray-900">Edit Academic Background</h2>
+//         </div>
+
+//         <div className="px-6 py-4 space-y-4">
+//           {err && (
+//             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+//               {err}
+//             </div>
+//           )}
+
+//           <SectionTitle>SSC</SectionTitle>
+//           <Grid2>
+//             <Input label="Board" value={form.sscBoard} onChange={(e) => setForm({ ...form, sscBoard: e.target.value })} />
+//             <Input label="Year" value={form.sscYear} onChange={(e) => setForm({ ...form, sscYear: e.target.value })} />
+//             <Input label="GPA" value={form.sscPercentage} onChange={(e) => setForm({ ...form, sscPercentage: e.target.value })} />
+//           </Grid2>
+
+//           <SectionTitle>HSC</SectionTitle>
+//           <Grid2>
+//             <Input label="Board" value={form.hscBoard} onChange={(e) => setForm({ ...form, hscBoard: e.target.value })} />
+//             <Input label="Year" value={form.hscYear} onChange={(e) => setForm({ ...form, hscYear: e.target.value })} />
+//             <Input label="GPA" value={form.hscPercentage} onChange={(e) => setForm({ ...form, hscPercentage: e.target.value })} />
+//           </Grid2>
+
+//           <SectionTitle>Bachelor</SectionTitle>
+//           <Grid2>
+//             <Input label="University" value={form.bUni} onChange={(e) => setForm({ ...form, bUni: e.target.value })} />
+//             <Input label="Degree" value={form.bDegree} onChange={(e) => setForm({ ...form, bDegree: e.target.value })} />
+//             <Input label="Year" value={form.bYear} onChange={(e) => setForm({ ...form, bYear: e.target.value })} />
+//             <Input label="CGPA" value={form.bCgpa} onChange={(e) => setForm({ ...form, bCgpa: e.target.value })} />
+//           </Grid2>
+
+//           <SectionTitle>English Test</SectionTitle>
+//           <Grid2>
+//             <Input label="Test Type" value={form.enType} onChange={(e) => setForm({ ...form, enType: e.target.value })} />
+//             <Input label="Score" value={form.enScore} onChange={(e) => setForm({ ...form, enScore: e.target.value })} />
+//             <Input label="Test Date" type="date" value={form.enDate} onChange={(e) => setForm({ ...form, enDate: e.target.value })} />
+//           </Grid2>
+//         </div>
+
+//         <div className="flex justify-end gap-3 bg-gray-50 px-6 py-3">
+//           <button
+//             onClick={onClose}
+//             disabled={loading}
+//             className="text-sm text-gray-600 border border-gray-300 px-4 py-2 rounded-lg"
+//           >
+//             Cancel
+//           </button>
+//           <button
+//             onClick={save}
+//             disabled={loading}
+//             className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
+//           >
+//             {loading ? "Saving..." : "Save"}
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
 
 function EditAcademicModal({ student, onClose, onSaved }) {
-  const [form, setForm] = useState({
-    sscBoard: student.academic?.ssc?.board || "",
-    sscYear: student.academic?.ssc?.year || "",
-    sscPercentage: student.academic?.ssc?.percentage || "",
-
-    hscBoard: student.academic?.hsc?.board || "",
-    hscYear: student.academic?.hsc?.year || "",
-    hscPercentage: student.academic?.hsc?.percentage || "",
-
-    bUni: student.academic?.bachelor?.university || "",
-    bDegree: student.academic?.bachelor?.degree || "",
-    bYear: student.academic?.bachelor?.year || "",
-    bCgpa: student.academic?.bachelor?.cgpa || "",
-
-    enType: student.academic?.englishTest?.type || "",
-    enScore: student.academic?.englishTest?.score || "",
-    enDate: student.academic?.englishTest?.date || "",
-  });
+  const [form, setForm] = useState(() => ({
+    secondary: {
+      level: student.academic?.secondary?.level || "",
+      group: student.academic?.secondary?.group || "",
+      board: student.academic?.secondary?.board || "",
+      year: student.academic?.secondary?.year || "",
+      result: student.academic?.secondary?.result || "",
+    },
+    higherSecondary: {
+      level: student.academic?.higherSecondary?.level || "",
+      group: student.academic?.higherSecondary?.group || "",
+      board: student.academic?.higherSecondary?.board || "",
+      year: student.academic?.higherSecondary?.year || "",
+      result: student.academic?.higherSecondary?.result || "",
+    },
+    diploma: {
+      type: student.academic?.diploma?.type || "",
+      title: student.academic?.diploma?.title || "",
+      institute: student.academic?.diploma?.institute || "",
+      subject: student.academic?.diploma?.subject || "",
+      year: student.academic?.diploma?.year || "",
+      result: student.academic?.diploma?.result || "",
+    },
+    bachelor: {
+      type: student.academic?.bachelor?.type || "",
+      degree: student.academic?.bachelor?.degree || "",
+      major: student.academic?.bachelor?.major || "",
+      university: student.academic?.bachelor?.university || "",
+      year: student.academic?.bachelor?.year || "",
+      result: student.academic?.bachelor?.result || "",
+    },
+    master: {
+      degree: student.academic?.master?.degree || "",
+      major: student.academic?.master?.major || "",
+      university: student.academic?.master?.university || "",
+      year: student.academic?.master?.year || "",
+      result: student.academic?.master?.result || "",
+    },
+    englishTest: {
+      type: student.academic?.englishTest?.type || "",
+      score: student.academic?.englishTest?.score || "",
+      date: student.academic?.englishTest?.date || "",
+    },
+  }));
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+
+  const [docTitle, setDocTitle] = useState("");
+  const [docStatus, setDocStatus] = useState("received");
+  const [docFile, setDocFile] = useState(null);
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadErr, setUploadErr] = useState("");
+  const [uploadedDocs, setUploadedDocs] = useState(() => student.documents || []);
+
 
   async function save() {
     setErr("");
     setLoading(true);
     try {
+      // Master only if Bachelor exists
+      const payload = {
+        ...form,
+        master: form.bachelor?.degree ? form.master : { degree: "", major: "", university: "", year: "", result: "" },
+      };
+
       await apiFetch(`/api/students/${student._id}`, {
         method: "PATCH",
-        body: JSON.stringify({
-          academic: {
-            ssc: { board: form.sscBoard, year: form.sscYear, percentage: form.sscPercentage },
-            hsc: { board: form.hscBoard, year: form.hscYear, percentage: form.hscPercentage },
-            bachelor: { university: form.bUni, degree: form.bDegree, year: form.bYear, cgpa: form.bCgpa },
-            englishTest: { type: form.enType, score: form.enScore, date: form.enDate },
-          },
-        }),
+        body: JSON.stringify({ academic: payload }),
       });
+
       await onSaved?.();
     } catch (e) {
       setErr(e.message || "Failed to save academic info");
@@ -436,48 +683,375 @@ function EditAcademicModal({ student, onClose, onSaved }) {
     }
   }
 
+  async function uploadAcademicDoc() {
+  setUploadErr("");
+  if (!docFile) return setUploadErr("Please choose a file");
+  setUploading(true);
+
+  try {
+    const fd = new FormData();
+    fd.append("file", docFile);
+    fd.append("title", docTitle || "");
+    fd.append("status", docStatus);
+
+    const res = await apiFetch(`/api/students/${student._id}/documents/upload`, {
+      method: "POST",
+      body: fd,
+    });
+
+    setUploadedDocs((prev) => [res.document, ...prev]);
+    setDocTitle("");
+    setDocStatus("received");
+    setDocFile(null);
+  } catch (e) {
+    setUploadErr(e.message || "Upload failed");
+  } finally {
+    setUploading(false);
+  }
+  }
+
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="bg-white rounded-xl w-full  max-w-2xl shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-300">
+    <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/60">
+      <div className="bg-white rounded-xl w-full max-w-3xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="px-6 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Edit Academic Background</h2>
+          <button onClick={onClose} className="text-sm px-3 py-1 rounded-lg border border-gray-300">
+            X
+          </button>
         </div>
 
-        <div className="px-6 py-4 space-y-4">
+        <div className="px-6 py-4 space-y-5 overflow-y-auto">
           {err && (
             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {err}
             </div>
           )}
 
-          <SectionTitle>SSC</SectionTitle>
+          {/* Secondary */}
+          <SectionTitle>Secondary Education (SSC / O Level / Dakhil / Vocational)</SectionTitle>
           <Grid2>
-            <Input label="Board" value={form.sscBoard} onChange={(e) => setForm({ ...form, sscBoard: e.target.value })} />
-            <Input label="Year" value={form.sscYear} onChange={(e) => setForm({ ...form, sscYear: e.target.value })} />
-            <Input label="GPA" value={form.sscPercentage} onChange={(e) => setForm({ ...form, sscPercentage: e.target.value })} />
+            <Select
+              label="Level"
+              options={["SSC", "O Level", "Dakhil", "SSC Vocational", "SSC Trade"]}
+              value={form.secondary.level}
+              onChange={(v) => setForm({ ...form, secondary: { ...form.secondary, level: v } })}
+            />
+            <Select
+              label="Group"
+              options={["Science", "Business Studies", "Humanities", "Vocational"]}
+              value={form.secondary.group}
+              onChange={(v) => setForm({ ...form, secondary: { ...form.secondary, group: v } })}
+            />
+           
+            <Select
+              label="Board"
+              options={BD_BOARDS}
+              value={form.secondary.board}
+              onChange={(v) => setForm({ ...form, secondary: { ...form.secondary, board: v } })}
+            />
+
+            <Input
+              label="Year"
+              value={form.secondary.year}
+              onChange={(e) => setForm({ ...form, secondary: { ...form.secondary, year: e.target.value } })}
+            />
+            <Input
+              label="Result (GPA/Grade)"
+              value={form.secondary.result}
+              onChange={(e) => setForm({ ...form, secondary: { ...form.secondary, result: e.target.value } })}
+            />
           </Grid2>
 
-          <SectionTitle>HSC</SectionTitle>
+          {/* Higher Secondary (Optional) */}
+          <SectionTitle>Higher Secondary (HSC / A Level / Alim / Vocational) (Optional)</SectionTitle>
           <Grid2>
-            <Input label="Board" value={form.hscBoard} onChange={(e) => setForm({ ...form, hscBoard: e.target.value })} />
-            <Input label="Year" value={form.hscYear} onChange={(e) => setForm({ ...form, hscYear: e.target.value })} />
-            <Input label="GPA" value={form.hscPercentage} onChange={(e) => setForm({ ...form, hscPercentage: e.target.value })} />
+            <Select
+              label="Level"
+              options={["HSC", "A Level", "Alim", "HSC Vocational"]}
+              value={form.higherSecondary.level}
+              onChange={(v) => setForm({ ...form, higherSecondary: { ...form.higherSecondary, level: v } })}
+            />
+            <Select
+              label="Group"
+              options={["Science", "Business Studies", "Humanities", "Vocational"]}
+              value={form.higherSecondary.group}
+              onChange={(v) => setForm({ ...form, higherSecondary: { ...form.higherSecondary, group: v } })}
+            />
+            
+            <Select
+              label="Board"
+              options={BD_BOARDS}
+              value={form.higherSecondary.board}
+              onChange={(v) =>
+                setForm({ ...form, higherSecondary: { ...form.higherSecondary, board: v } })
+              }
+            />
+
+            <Input
+              label="Year"
+              value={form.higherSecondary.year}
+              onChange={(e) =>
+                setForm({ ...form, higherSecondary: { ...form.higherSecondary, year: e.target.value } })
+              }
+            />
+            <Input
+              label="Result (GPA/Grade)"
+              value={form.higherSecondary.result}
+              onChange={(e) =>
+                setForm({ ...form, higherSecondary: { ...form.higherSecondary, result: e.target.value } })
+              }
+            />
           </Grid2>
 
-          <SectionTitle>Bachelor</SectionTitle>
+          {/* Diploma (Optional) */}
+          <SectionTitle>Diploma (Optional — can be after SSC)</SectionTitle>
           <Grid2>
-            <Input label="University" value={form.bUni} onChange={(e) => setForm({ ...form, bUni: e.target.value })} />
-            <Input label="Degree" value={form.bDegree} onChange={(e) => setForm({ ...form, bDegree: e.target.value })} />
-            <Input label="Year" value={form.bYear} onChange={(e) => setForm({ ...form, bYear: e.target.value })} />
-            <Input label="CGPA" value={form.bCgpa} onChange={(e) => setForm({ ...form, bCgpa: e.target.value })} />
+            <Select
+              label="Diploma Type"
+              options={["Engineering / Technical", "Medical / Health", "Agriculture", "Tourism & Hospitality", "Other"]}
+              value={form.diploma.type}
+              onChange={(v) => setForm({ ...form, diploma: { ...form.diploma, type: v, title: "" } })}
+            />
+            <Select
+              label="Diploma Title"
+              options={DIPLOMA_TITLES[form.diploma.type] || DIPLOMA_TITLES.Other}
+              value={form.diploma.title}
+              onChange={(v) => setForm({ ...form, diploma: { ...form.diploma, title: v } })}
+            />
+            <Input
+              label="Institute"
+              value={form.diploma.institute}
+              onChange={(e) => setForm({ ...form, diploma: { ...form.diploma, institute: e.target.value } })}
+            />
+            <Input
+              label="Subject"
+              value={form.diploma.subject}
+              onChange={(e) => setForm({ ...form, diploma: { ...form.diploma, subject: e.target.value } })}
+            />
+            <Input
+              label="Year"
+              value={form.diploma.year}
+              onChange={(e) => setForm({ ...form, diploma: { ...form.diploma, year: e.target.value } })}
+            />
+            <Input
+              label="Result"
+              value={form.diploma.result}
+              onChange={(e) => setForm({ ...form, diploma: { ...form.diploma, result: e.target.value } })}
+            />
           </Grid2>
 
-          <SectionTitle>English Test</SectionTitle>
+          {/* Bachelor */}
+          <SectionTitle>Bachelor Degree</SectionTitle>
           <Grid2>
-            <Input label="Test Type" value={form.enType} onChange={(e) => setForm({ ...form, enType: e.target.value })} />
-            <Input label="Score" value={form.enScore} onChange={(e) => setForm({ ...form, enScore: e.target.value })} />
-            <Input label="Test Date" type="date" value={form.enDate} onChange={(e) => setForm({ ...form, enDate: e.target.value })} />
+            <Select
+              label="Bachelor Type"
+              options={["General", "Professional / Specialized", "English Medium"]}
+              value={form.bachelor.type}
+              onChange={(v) => setForm({ ...form, bachelor: { ...form.bachelor, type: v } })}
+            />
+            <Select
+              label="Degree"
+              options={[
+                "BA",
+                "BSS",
+                "BSc",
+                "BBS",
+                "BCom",
+                "BBA",
+                "BBM",
+                "MBBS",
+                "BDS",
+                "BSc in Nursing",
+                "BPH / BPHN",
+                "BSc in Engineering (CSE/EEE/CE/ME/etc.)",
+                "BArch",
+                "LLB (Honours)",
+                "BSc in Agriculture",
+                "B.Ed",
+                "BA (Hons)",
+                "BSc (Hons)",
+                "BEng",
+              ]}
+              value={form.bachelor.degree}
+              onChange={(v) => setForm({ ...form, bachelor: { ...form.bachelor, degree: v } })}
+            />
+            <Input
+              label="Major / Subject"
+              value={form.bachelor.major}
+              onChange={(e) => setForm({ ...form, bachelor: { ...form.bachelor, major: e.target.value } })}
+            />
+            <Input
+              label="University"
+              value={form.bachelor.university}
+              onChange={(e) => setForm({ ...form, bachelor: { ...form.bachelor, university: e.target.value } })}
+            />
+            <Input
+              label="Year"
+              value={form.bachelor.year}
+              onChange={(e) => setForm({ ...form, bachelor: { ...form.bachelor, year: e.target.value } })}
+            />
+            <Input
+              label="Result (CGPA/Grade)"
+              value={form.bachelor.result}
+              onChange={(e) => setForm({ ...form, bachelor: { ...form.bachelor, result: e.target.value } })}
+            />
           </Grid2>
+
+          {/* Master (only if Bachelor exists) */}
+          {form.bachelor.degree ? (
+            <>
+              <SectionTitle>Master Degree (Optional)</SectionTitle>
+              <Grid2>
+                <Select
+                  label="Degree"
+                  options={[
+                    "MA",
+                    "MSS",
+                    "MSc",
+                    "MBS",
+                    "MCom",
+                    "MBA",
+                    "EMBA",
+                    "MSc in Engineering",
+                    "MPH",
+                    "MPHN",
+                    "LLM",
+                    "M.Ed",
+                    "MSc in Nursing",
+                    "PGD in IT",
+                    "PGD in HRM",
+                    "PGD in Public Health",
+                    "PGD in Education",
+                  ]}
+                  value={form.master.degree}
+                  onChange={(v) => setForm({ ...form, master: { ...form.master, degree: v } })}
+                />
+                <Input
+                  label="Major / Subject"
+                  value={form.master.major}
+                  onChange={(e) => setForm({ ...form, master: { ...form.master, major: e.target.value } })}
+                />
+                <Input
+                  label="University"
+                  value={form.master.university}
+                  onChange={(e) => setForm({ ...form, master: { ...form.master, university: e.target.value } })}
+                />
+                <Input
+                  label="Year"
+                  value={form.master.year}
+                  onChange={(e) => setForm({ ...form, master: { ...form.master, year: e.target.value } })}
+                />
+                <Input
+                  label="Result"
+                  value={form.master.result}
+                  onChange={(e) => setForm({ ...form, master: { ...form.master, result: e.target.value } })}
+                />
+              </Grid2>
+            </>
+          ) : null}
+
+          {/* English Test */}
+          <SectionTitle>English Language Test</SectionTitle>
+          <Grid2>
+            <Select
+              label="Test Type"
+              options={["IELTS", "TOEFL", "Duolingo", "PTE", "None"]}
+              value={form.englishTest.type}
+              onChange={(v) => setForm({ ...form, englishTest: { ...form.englishTest, type: v } })}
+            />
+            <Input
+              label="Score"
+              value={form.englishTest.score}
+              onChange={(e) => setForm({ ...form, englishTest: { ...form.englishTest, score: e.target.value } })}
+            />
+            <Input
+              label="Test Date"
+              type="date"
+              value={form.englishTest.date}
+              onChange={(e) => setForm({ ...form, englishTest: { ...form.englishTest, date: e.target.value } })}
+            />
+          </Grid2>
+
+          {/* Academic Documents Upload */}
+          <SectionTitle>Upload Academic Documents (SSC/HSC/Diploma/Bachelor etc.)</SectionTitle>
+
+          {uploadErr ? (
+            <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {uploadErr}
+            </div>
+          ) : null}
+
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+            <Input
+              label="Document Title"
+              placeholder="e.g. SSC Certificate, HSC Marksheet"
+              value={docTitle}
+              onChange={(e) => setDocTitle(e.target.value)}
+            />
+
+            <div>
+              <label className="text-sm text-gray-500">Status</label>
+              <select
+                className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+                value={docStatus}
+                onChange={(e) => setDocStatus(e.target.value)}
+              >
+                <option value="pending">pending</option>
+                <option value="received">received</option>
+                <option value="verified">verified</option>
+              </select>
+            </div>
+
+            <div>    
+              <label className="block">
+                <span className="block mb-2">Choose files</span>
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                  id="fileUpload"
+                />
+                <label
+                  htmlFor="fileUpload"
+                  className="px-4 py-2  text-white rounded cursor-pointer inline-block"
+                >
+                  <File className="text-gray-600"/>
+                </label>
+              </label>
+            </div>
+
+            <button
+              type="button"
+              onClick={uploadAcademicDoc}
+              disabled={uploading}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
+            >
+              {uploading ? "Uploading..." : "Upload Document"}
+            </button>
+          </div>
+
+          {/* Show uploaded docs */}
+          {uploadedDocs.length ? (
+            <div className="space-y-2">
+              {uploadedDocs.slice(0, 5).map((d, i) => (
+                <div key={i} className="border border-gray-200 rounded-lg px-3 py-2 flex justify-between">
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">{d.title}</div>
+                    <div className="text-xs text-gray-500">
+                      Status: {d.status} • {d.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString() : "—"}
+                    </div>
+                  </div>
+                  {d.fileUrl ? (
+                    <a className="text-blue-600 text-sm" href={d.fileUrl} target="_blank" rel="noreferrer">
+                      View
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
+
         </div>
 
         <div className="flex justify-end gap-3 bg-gray-50 px-6 py-3">
@@ -491,12 +1065,32 @@ function EditAcademicModal({ student, onClose, onSaved }) {
           <button
             onClick={save}
             disabled={loading}
-            className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
           >
             {loading ? "Saving..." : "Save"}
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Select({ label, value, onChange, options = [] }) {
+  return (
+    <div>
+      {label ? <label className="text-sm text-gray-500">{label}</label> : null}
+      <select
+        className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+        value={value || ""}
+        onChange={(e) => onChange?.(e.target.value)}
+      >
+        <option value="">Select</option>
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -578,30 +1172,37 @@ function AddDocumentModal({ student, onClose, onSaved }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
-  async function save() {
-    setErr("");
-    if (!doc.title) return setErr("Document title required");
+  const [docTitle, setDocTitle] = useState("");
+  const [docStatus, setDocStatus] = useState("received");
+  const [docFile, setDocFile] = useState(null);
 
-    setLoading(true);
-    try {
-      const nextDocs = [
-        ...(student.documents || []),
-        { ...doc, uploadedAt: new Date().toISOString() },
-      ];
+  const [uploading, setUploading] = useState(false);
 
-      await apiFetch(`/api/students/${student._id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          documents: nextDocs,
-        }),
-      });
+   async function uploadAcademicDoc() {
+  setUploadErr("");
+  if (!docFile) return setUploadErr("Please choose a file");
+  setUploading(true);
 
-      await onSaved?.();
-    } catch (e) {
-      setErr(e.message || "Failed to add document");
-    } finally {
-      setLoading(false);
-    }
+  try {
+    const fd = new FormData();
+    fd.append("file", docFile);
+    fd.append("title", docTitle || "");
+    fd.append("status", docStatus);
+
+    const res = await apiFetch(`/api/students/${student._id}/documents/upload`, {
+      method: "POST",
+      body: fd,
+    });
+
+    setUploadedDocs((prev) => [res.document, ...prev]);
+    setDocTitle("");
+    setDocStatus("received");
+    setDocFile(null);
+  } catch (e) {
+    setUploadErr(e.message || "Upload failed");
+  } finally {
+    setUploading(false);
+  }
   }
 
   return (
@@ -618,48 +1219,64 @@ function AddDocumentModal({ student, onClose, onSaved }) {
             </div>
           )}
 
-          <Input
-            label="Document Title"
-            value={doc.title}
-            onChange={(e) => setDoc({ ...doc, title: e.target.value })}
-          />
+           <Input
+              label="Document Title"
+              placeholder="e.g. SSC Certificate, HSC Marksheet"
+              value={docTitle}
+              onChange={(e) => setDocTitle(e.target.value)}
+            />
 
-          <div>
-            <label className="text-sm text-gray-500">Status</label>
-            <select
-              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
-              value={doc.status}
-              onChange={(e) => setDoc({ ...doc, status: e.target.value })}
+            <div>
+              <label className="text-sm text-gray-500">Status</label>
+              <select
+                className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+                value={docStatus}
+                onChange={(e) => setDocStatus(e.target.value)}
+              >
+                <option value="pending">pending</option>
+                <option value="received">received</option>
+                <option value="verified">verified</option>
+              </select>
+            </div>
+
+            <div>    
+              <label className="block">
+                <span className="block mb-2">Choose files</span>
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => setDocFile(e.target.files?.[0] || null)}
+                  id="fileUpload"
+                />
+                <label
+                  htmlFor="fileUpload"
+                  className="px-4 py-2  text-white rounded cursor-pointer inline-block"
+                >
+                  <File className="text-gray-600"/>
+                </label>
+              </label>
+            </div>
+
+            <div className="flex justify-between ">
+            <button
+              type="button"
+              onClick={uploadAcademicDoc}
+              disabled={uploading}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
             >
-              <option value="pending">pending</option>
-              <option value="received">received</option>
-              <option value="verified">verified</option>
-            </select>
-          </div>
+              {uploading ? "Uploading..." : "Upload Document"}
+            </button>
 
-          <Input
-            label="File URL (optional)"
-            value={doc.fileUrl}
-            onChange={(e) => setDoc({ ...doc, fileUrl: e.target.value })}
-          />
-        </div>
-
-        <div className="flex justify-end gap-3 bg-gray-50 px-6 py-3">
-          <button
+            <button
             onClick={onClose}
             disabled={loading}
             className="text-sm text-gray-600 border border-gray-300 px-4 py-2 rounded-lg"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={save}
-            disabled={loading}
-            className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
-          >
-            {loading ? "Saving..." : "Save"}
-          </button>
+            >
+              Cancel
+            </button>
+            </div>
         </div>
+
       </div>
     </div>
   );
@@ -1572,4 +2189,51 @@ const pipelineSteps = [
   "Visa Applied",
   "Visa Approved",
   "Departed",
+];
+//--------------Academic modal drop down------------------------//
+const DIPLOMA_TITLES = {
+  "Engineering / Technical": [
+    "Diploma in Engineering (Civil)",
+    "Diploma in Engineering (Electrical)",
+    "Diploma in Engineering (Mechanical)",
+    "Diploma in Engineering (Computer)",
+    "Diploma in Engineering (Electronics)",
+    "Diploma in Engineering (Textile)",
+    "Diploma in Engineering (Architecture)",
+    "Diploma in Engineering (Marine)",
+  ],
+  "Medical / Health": [
+    "Diploma in Nursing",
+    "Diploma in Midwifery",
+    "Diploma in Medical Technology (DMT)",
+    "PHN (Public Health Nursing)",
+    "Diploma in Health Technology",
+  ],
+  Agriculture: [
+    "Diploma in Agriculture",
+    "Diploma in Fisheries",
+    "Diploma in Livestock",
+  ],
+  "Tourism & Hospitality": [
+    "Diploma in Tourism & Hospitality",
+  ],
+  Other: [
+    "Diploma (Other)",
+  ],
+};
+const BD_BOARDS = [
+  "Dhaka",
+  "Chattogram",
+  "Rajshahi",
+  "Cumilla",
+  "Jessore",
+  "Barishal",
+  "Sylhet",
+  "Dinajpur",
+  "Mymensingh",
+  "Madrasah Board",
+  "Technical Board",
+  "Cambridge",
+  "Edexcel",
+  "Other",
 ];

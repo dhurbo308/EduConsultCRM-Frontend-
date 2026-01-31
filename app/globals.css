@@ -1,1 +1,18 @@
 @import "tailwindcss";
+
+/* Make react-day-picker smaller & fit card */
+.rdp-fit {
+  --rdp-cell-size: 36px;           /* day box size (try 32px / 34px / 36px) */
+  --rdp-caption-font-size: 16px;   /* month title size */
+  --rdp-accent-color: #2563eb;     /* optional */
+  --rdp-background-color: #e0e7ff; /* optional */
+}
+
+.rdp-fit .rdp-caption_label {
+  font-weight: 600;
+}
+
+.rdp-fit .rdp-nav_button {
+  width: 32px;
+  height: 32px;
+}
