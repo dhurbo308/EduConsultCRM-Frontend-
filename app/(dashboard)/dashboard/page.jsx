@@ -77,6 +77,9 @@ export default function DashboardPage() {
     loadDashboard().catch(console.error);
   }, [selectedMonth]);
 
+  
+
+
     // Convert backend pipeline -> your UI format
   const pipelineUi = useMemo(() => {
     const lead = pipeline.find((x) => x.stage === "lead")?.value || 0;

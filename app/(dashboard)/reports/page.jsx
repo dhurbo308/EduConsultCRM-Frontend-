@@ -41,6 +41,7 @@ export default function ReportsPage() {
   const [visaStatuses, setVisaStatuses] = useState([]);
   const [revenueData, setRevenueData] = useState([]);
   const [counselorPerformance, setCounselorPerformance] = useState([]);
+  const [currentMonthRevenue, setCurrentMonthRevenue] = useState(0);
 
   const barChartRef = useRef();
   const pieChartRef = useRef();
@@ -58,6 +59,7 @@ export default function ReportsPage() {
       setVisaStatuses(data.visaStatuses || []);
       setRevenueData(data.revenueData || []);
       setCounselorPerformance(data.counselorPerformance || []);
+      setCurrentMonthRevenue(data.currentMonthRevenue || 0);
     } catch (e) {
       setErr(e.message || "Failed to load reports");
     } finally {
@@ -168,74 +170,102 @@ export default function ReportsPage() {
           {err}
         </div>
       )}
-      {/* Counselor Performance */}
-          <Card className="bg-white rounded-2xl border mt-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-black">Counselor Performance</h2>
 
-                <button className="p-2 rounded-lg hover:bg-gray-50" title="Download" 
-                  onClick={downloadCounselorCSV}
-                >
-                  <Download size={18} className="text-gray-600" />
-                </button>
-              </div>
+        {/* Counselor Performance Section */}
+        <Card className="bg-white rounded-2xl border mt-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-black">
+                Counselor Performance
+              </h2>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="text-gray-500 border-b border-gray-300">
-                    <tr>
-                      <th className="text-left py-3">Counselor</th>
-                      <th className="text-left py-3">Total Students</th>
-                      <th className="text-left py-3">Visa Approved</th>
-                      <th className="text-left py-3">Success Rate</th>
-                      <th className="text-left py-3">Revenue</th>
-                      <th className="text-left py-3">Performance</th>
-                    </tr>
-                  </thead>
+              <button
+                className="p-2 rounded-lg hover:bg-gray-50"
+                title="Download"
+                onClick={downloadCounselorCSV}
+              >
+                <Download size={18} className="text-gray-600" />
+              </button>
+            </div>
 
-                  <tbody className="divide-y">
-                    {counselorPerformance.map((c) => (
-                      <tr key={c._id || c.name} className="hover:bg-gray-100 border-b border-gray-300">
-                        <td className="py-3">
-                          <div className="flex items-center gap-3">
-                            <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
-                              {(c.name?.[0] || "U").toUpperCase()}
-                            </div>
-                            <span className="font-medium text-gray-900">{c.name}</span>
-                          </div>
-                        </td>
+        
+            {/* Each Counselor Block */}
+            <div className="space-y-10">
+              {counselorPerformance.map((c) => (
+                <div key={c._id}>
+                  {/* Counselor Name */}
+                  <h3 className="text-xl font-semibold text-gray-900 mb-4">
+                    {c.name}
+                  </h3>
 
-                        <td className="py-3 text-gray-900">{c.students}</td>
-                        <td className="py-3 text-gray-900">{c.approved}</td>
-                        <td className="py-3 text-green-600 font-medium">{c.successRate}%</td>
-                        <td className="py-3 text-gray-900">
-                          BDT {Number(c.revenue || 0).toLocaleString()}
-                        </td>
+                  {/* Stats Cards Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5">
 
-                        <td className="py-3 w-48">
-                          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-blue-600 rounded-full"
-                              style={{ width: `${c.successRate}%` }}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                    {/* Total Students */}
+                    <MiniStatCard
+                      title="Total Students"
+                      value={c.students}
+                    />
 
-                    {counselorPerformance.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="py-6 text-center text-gray-400">
-                          No counselor data found
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
+                    {/* Visa Approved */}
+                    <MiniStatCard
+                      title="Visa Approved"
+                      value={c.approved}
+                    />
+
+                    {/* Success Rate */}
+                    <MiniStatCard
+                      title="Success Rate"
+                      value={`${c.successRate}%`}
+                      color="text-green-600"
+                    />
+
+                    {/* Revenue */}
+                    <MiniStatCard
+                      title="Revenue this month"
+                      value={`BDT ${Number(c.currentMonthRevenue).toLocaleString()}`}
+                      color="text-[#fcba03]"
+                    />
+
+                    {/* Revenue */}
+                    <MiniStatCard
+                      title="Revenue"
+                      value={`BDT ${Number(c.revenue).toLocaleString()}`}
+                      color="text-blue-600"
+                    />
+
+                    {/* Performance Bar */}
+                    <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 flex flex-col justify-between">
+                      <p className="text-sm text-gray-500 mb-2">
+                        Performance
+                      </p>
+
+                      <p className="text-lg font-semibold text-gray-900">
+                        {c.successRate}%
+                      </p>
+
+                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden mt-3">
+                        <div
+                          className="h-full bg-blue-600 rounded-full"
+                          style={{ width: `${c.successRate}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Empty */}
+              {counselorPerformance.length === 0 && (
+                <p className="text-gray-400 text-sm text-center">
+                  No counselor data found
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+
 
       {!loading && !err && (
         <>
@@ -370,4 +400,15 @@ function VisaPie({ data , chartRef}) {
 }
 
 
+function MiniStatCard({ title, value, color = "text-gray-900" }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-5">
+      <p className="text-sm text-gray-500">{title}</p>
+
+      <h3 className={`text-2xl font-semibold mt-2 ${color}`}>
+        {value}
+      </h3>
+    </div>
+  );
+}
 

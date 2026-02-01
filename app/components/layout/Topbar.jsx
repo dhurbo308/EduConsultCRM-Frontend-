@@ -35,6 +35,8 @@ import { useState,useEffect } from "react";
 import { Search,Menu} from "lucide-react";
 import { apiFetch } from "@/app/lib/api";  // Assuming you have an apiFetch function to handle API calls.
 import NotificationBell from "../notifications/NotificationBell";
+import { useAuth } from "@/app/context/AuthContext";
+import socket from "@/app/lib/socket";
 
 export default function Topbar({ onMenuClick }) {
   const [searchQuery, setSearchQuery] = useState(""); // State to track search query
@@ -66,6 +68,15 @@ export default function Topbar({ onMenuClick }) {
     setSearchResults({ students: [], applications: [] });
   }
 };
+
+const { user } = useAuth();
+
+useEffect(() => {
+  if (user?._id) {
+    socket.emit("join", user._id);
+    console.log("Joined socket room:", user._id);
+  }
+}, [user]);
 
 
 
