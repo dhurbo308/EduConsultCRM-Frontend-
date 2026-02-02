@@ -239,10 +239,10 @@ export default function DashboardPage() {
 
                   <div className="relative w-full h-9 bg-gray-100 rounded-lg overflow-hidden">
                     <div
-                      className={`h-full ${item.color} rounded-lg flex items-center justify-between px-3 text-white text-sm font-medium`}
+                      className={`h-full ${item.color} rounded-lg flex items-center justify-between pr-10 px-2 lg:px-3 text-white text-sm font-medium`}
                       style={{ width: item.width }}
                     >
-                      <span className="text-black pr-2">{item.value}</span>
+                      <span className="text-black pr-1 lg:pr-2">{item.value}</span>
                       {item.percent && <span className="text-white">{item.percent}</span>}
                     </div>
                   </div>

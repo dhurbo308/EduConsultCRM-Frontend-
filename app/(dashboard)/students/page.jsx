@@ -23,15 +23,10 @@ export default function StudentsPage() {
   const [openEditModal, setOpenEditModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
 
-  
-
-
   const [page, setPage] = useState(1);
   const [limit] = useState(10); 
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 10 });
 
-  
-  
 
   const loadStudents = async (pageToLoad = page) => {
     const qs = new URLSearchParams();
@@ -111,7 +106,7 @@ export default function StudentsPage() {
   return (
     <div className=" space-y-6">
       {/* ================= HEADER ================= */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between flex-col lg:flex-row">
         <div>
           <h1 className="text-3xl font-semibold text-gray-900">Students</h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -173,7 +168,7 @@ export default function StudentsPage() {
       </div>
 
       {/* ================= TABLE ================= */}
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden ">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500">
             <tr>
