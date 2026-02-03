@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Globe,
   GraduationCap,
+  BookOpen,
   Users,
   Shield,
   Plus,
@@ -32,6 +33,7 @@ export default function SettingsPage() {
   // backend data
   const [countries, setCountries] = useState([]);
   const [universities, setUniversities] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [users, setUsers] = useState([]);
 
   // permissions matrix: { [module]: { [role]: boolean } }
@@ -80,6 +82,18 @@ export default function SettingsPage() {
     setUniversities(normalizeList(data, "universities"));
   }
 
+  // async function loadCourses() {
+  // const data = await apiFetch("/api/settings/courses");
+  // setCourses(normalizeList(data, "courses"));
+  // }
+
+  async function loadCourses() {
+  const data = await apiFetch("/api/settings/courses");
+  setCourses(data.courses || []);
+  }
+
+
+
   async function loadUsers() {
     // If your usersRoutes returns {users: []}, this works.
     // If your endpoint is different, change this URL.
@@ -87,10 +101,6 @@ export default function SettingsPage() {
     setUsers(normalizeList(data, "users"));
   }
 
-  // async function loadPermissions() {
-  //   const data = await apiFetch("/api/settings/permissions");
-  //   setPermissions(normalizePermissions(data));
-  // }
   async function loadPermissions() {
   const data = await apiFetch("/api/settings/permissions");
   
@@ -121,6 +131,11 @@ export default function SettingsPage() {
         if (activeTab === "universities") {
           await Promise.all([loadCountries(), loadUniversities()]);
         }
+        // if (activeTab === "courses") await loadCourses();
+        if (activeTab === "courses") {
+        await Promise.all([loadCourses(), loadUniversities()]);
+        }
+
         if (activeTab === "users") await loadUsers();
         if (activeTab === "permissions") await loadPermissions();
       } finally {
@@ -156,19 +171,20 @@ export default function SettingsPage() {
               onClick={() => setActiveTab("universities")}
             />
             <SidebarItem
+              icon={<BookOpen size={18} />}
+              label="Courses"
+              active={activeTab === "courses"}
+              onClick={() => setActiveTab("courses")}
+            />
+            {user?.role === "admin" && (
+              <SidebarItem
               icon={<Users size={18} />}
               label="Users & Roles"
               active={activeTab === "users"}
               onClick={() => setActiveTab("users")}
             />
-             
+            )}
             
-            {/* <SidebarItem
-              icon={<Shield size={18} />}
-              label="Permissions"
-              active={activeTab === "permissions"}
-              onClick={() => setActiveTab("permissions")}
-            /> */}
 
             {user?.role === "admin" && (
               <SidebarItem
@@ -202,6 +218,18 @@ export default function SettingsPage() {
               onReload={async () => {
                 await Promise.all([loadCountries(), loadUniversities()]);
               }}
+            />
+          )}
+
+          {/* {!loading && activeTab === "courses" && (
+            <CoursesTable courses={courses} onReload={loadCourses} />
+          )} */}
+
+          {!loading && activeTab === "courses" && (
+            <CoursesTable
+              courses={courses}
+              universities={universities}
+              onReload={loadCourses}
             />
           )}
 
@@ -573,6 +601,198 @@ function UniversityModal({ university, countries, onClose, onSaved }) {
         onSubmit={submit}
         saving={saving}
         submitLabel={university?._id ? "Save" : "Create"}
+      />
+    </ModalShell>
+  );
+}
+
+/*====================Courses=======================*/
+
+function CoursesTable({ courses, universities, onReload }) {
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  async function remove(id) {
+    const ok = window.confirm("Delete this course?");
+    if (!ok) return;
+
+    await apiFetch(`/api/settings/courses/${id}`, { method: "DELETE" });
+    await onReload?.();
+  }
+const activeUniversities = universities.filter((u) => u.isActive);
+
+  return (
+    <>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">Courses</h2>
+
+        <button
+          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-1 rounded-2xl text-sm"
+          onClick={() => {
+            setEditing(null);
+            setOpen(true);
+          }}
+        >
+          + Add Course
+        </button>
+      </div>
+
+      {/* Table */}
+      <table className="w-full text-sm">
+        <thead className="text-gray-500 border-b border-gray-300">
+          <tr>
+            <th className="text-left py-2">COURSE NAME</th>
+            <th className="text-left py-2">UNIVERSITY</th>
+            <th className="text-left py-2">STATUS</th>
+            <th className="text-left py-2">ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {courses.map((c) => (
+            <tr key={c._id} className="border-b border-gray-300 hover:bg-gray-100">
+              <td className="py-2 font-medium">{c.name}</td>
+              <td className="py-2">{c.university}</td>
+
+              <td className="py-2">
+                {c.isActive ? (
+                  <span className="text-green-600">Active</span>
+                ) : (
+                  <span className="text-gray-400">Inactive</span>
+                )}
+              </td>
+
+              <td className="py-2 flex gap-3">
+                <button
+                  className="text-gray-500"
+                  onClick={() => {
+                    setEditing(c);
+                    setOpen(true);
+                  }}
+                >
+                  <Pencil size={16} className="hover:text-blue-600" />
+                </button>
+
+                <button
+                  className="text-gray-500"
+                  onClick={() => remove(c._id)}
+                >
+                  <Trash2 size={16} className="hover:text-red-600" />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {/* Modal */}
+      {open && (
+        <CourseModal
+          course={editing}
+          universities={activeUniversities}
+          onClose={() => setOpen(false)}
+          onSaved={async () => {
+            setOpen(false);
+            await onReload?.();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function CourseModal({ course, universities, onClose, onSaved }) {
+  const [name, setName] = useState(course?.name || "");
+  const [universityId, setUniversityId] = useState(
+    course?.universityId || ""
+  );
+  const [isActive, setIsActive] = useState(course?.isActive ?? true);
+
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function submit() {
+    setErr("");
+
+    if (!name.trim()) return setErr("Course name is required");
+    if (!universityId) return setErr("University is required");
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        name: name.trim(),
+        universityId,
+        isActive,
+      };
+
+      if (course?._id) {
+        await apiFetch(`/api/settings/courses/${course._id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch("/api/settings/courses", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
+
+      await onSaved?.();
+    } catch (e) {
+      setErr(e.message || "Failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <ModalShell title="Course" onClose={onClose}>
+      {err && <ErrorBox text={err} />}
+
+      {/* Course Name */}
+      <label className="block text-sm text-gray-600">
+        Course Name
+        <input
+          className="w-full mt-1 border rounded-lg p-2"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+
+      {/* University Dropdown */}
+      <label className="block text-sm text-gray-600 mt-3">
+        University
+        <select
+          className="w-full mt-1 border rounded-lg p-2 bg-white"
+          value={universityId}
+          onChange={(e) => setUniversityId(e.target.value)}
+        >
+          <option value="">-- Select University --</option>
+          {universities.map((u) => (
+            <option key={u._id} value={u._id}>
+              {u.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* Active */}
+      <label className="flex gap-2 mt-3 text-sm">
+        <input
+          type="checkbox"
+          checked={isActive}
+          onChange={(e) => setIsActive(e.target.checked)}
+        />
+        Active
+      </label>
+
+      <ModalActions
+        onClose={onClose}
+        onSubmit={submit}
+        saving={saving}
+        submitLabel={course?._id ? "Save" : "Create"}
       />
     </ModalShell>
   );
@@ -991,7 +1211,7 @@ function EditUserModal({ user, onClose, onSaved }) {
             </Field>
           </div>
 
-          <Field label="Reset Password (optional)">
+          <Field label="Reset Password">
             <input
               type="password"
               className="w-full border border-gray-300 rounded-lg p-2 text-sm text-black"
@@ -1029,19 +1249,6 @@ function Field({ label, children }) {
 }
 
 
-// function RoleBadge({ role }) {
-//   const styles = {
-//     admin: "bg-red-100 text-red-600",
-//     counselor: "bg-blue-100 text-blue-600",
-//     finance: "bg-yellow-100 text-yellow-700",
-//     manager: "bg-purple-100 text-purple-700",
-//   };
-//   return (
-//     <span className={`px-3 py-1 rounded-full text-xs font-medium ${styles[role] || "bg-gray-100 text-gray-700"}`}>
-//       {role}
-//     </span>
-//   );
-// }
 
 /* ================= PERMISSIONS ================= */
 

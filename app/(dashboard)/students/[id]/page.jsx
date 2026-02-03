@@ -805,7 +805,7 @@ function EditAcademicModal({ student, onClose, onSaved }) {
           </Grid2>
 
           {/* Diploma (Optional) */}
-          <SectionTitle>Diploma (Optional — can be after SSC)</SectionTitle>
+          <SectionTitle>Diploma</SectionTitle>
           <Grid2>
             <Select
               label="Diploma Type"
@@ -1352,11 +1352,209 @@ function ApplicationCard({ university, status, course, country, intake, submitte
   );
 }
 
+// function AddApplicationModal({ studentId, onClose, onSaved }) {
+//   const [application, setApplication] = useState({
+//     university: "",
+//     course: "",
+//     country: "",
+//     intake: "",
+//     status: "applied",
+//     submitted: "",
+//   });
+
+//   const [loading, setLoading] = useState(false);
+//   const [err, setErr] = useState("");
+
+//   const [countries, setCountries] = useState([]);
+//   const [universities, setUniversities] = useState([]);
+
+//   useEffect(() => {
+//   async function loadDropdownData() {
+//     try {
+//       // Load Countries
+//       const countryRes = await apiFetch("/api/settings/countries");
+
+//       const activeCountries = (countryRes.countries || []).filter(
+//         (c) => c.isActive
+//       );
+
+//       setCountries(activeCountries);
+
+//       // Load Universities
+//       const uniRes = await apiFetch("/api/settings/universities");
+
+//       const activeUniversities = (uniRes.universities || []).filter(
+//         (u) => u.isActive
+//       );
+
+//       setUniversities(activeUniversities);
+//     } catch (err) {
+//       console.error("Failed to load dropdown data", err);
+//     }
+//   }
+
+//   loadDropdownData();
+//   }, []);
+
+
+
+//   async function saveApplication() {
+//     setErr("");
+//     if (!application.university) return setErr("University required");
+
+//     setLoading(true);
+//     try {
+//       await apiFetch(`/api/students/${studentId}/applications`, {
+//         method: "POST",
+//         body: JSON.stringify({
+//           university: application.university,
+//           course: application.course || undefined,
+//           country: application.country || undefined,
+//           intake: application.intake || undefined,
+//           status: application.status || "applied",
+//           submitted: application.submitted || undefined,
+//         }),
+//       });
+
+//       await onSaved?.();
+//     } catch (e) {
+//       setErr(e.message || "Failed to add application");
+//     } finally {
+//       setLoading(false);
+//     }
+//   }
+
+//   return (
+//     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+//       <div className="bg-white rounded-xl w-full max-w-md shadow-lg overflow-hidden">
+//         <div className="px-6 py-4 border-b border-gray-300">
+//           <h2 className="text-lg font-semibold text-gray-900">Add Application</h2>
+//         </div>
+
+//         <div className="px-6 py-4 space-y-4">
+//           {err && (
+//             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+//               {err}
+//             </div>
+//           )}
+
+//           <Input
+//             label="Course"
+//             value={application.course}
+//             onChange={(e) => setApplication({ ...application, course: e.target.value })}
+//           />
+//           <div>
+//             <label className="text-sm text-gray-500">Country</label>
+
+//             <select
+//               className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+//               value={application.country}
+//               onChange={(e) =>
+//                 setApplication({ ...application, country: e.target.value })
+//               }
+//             >
+//               <option value="">Select Country</option>
+
+//               {countries.map((c) => (
+//                 <option key={c._id} value={c.name}>
+//                   {c.name}
+//                 </option>
+//               ))}
+//             </select>
+//           </div>
+
+//           <div>
+//             <label className="text-sm text-gray-500">University</label>
+
+//             <select
+//               className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+//               value={application.university}
+//               onChange={(e) =>
+//                 setApplication({ ...application, university: e.target.value })
+//               }
+//             >
+//               <option value="">Select University</option>
+
+//               {/* {universities.map((u) => (
+//                 <option key={u._id} value={u.name}>
+//                   {u.name} {u.country ? `(${u.country})` : ""}
+//                 </option>
+//               ))} */}
+//               {universities
+//               .filter((u) =>
+//                 application.country
+//                   ? u.country === application.country
+//                   : true
+//               )
+//               .map((u) => (
+//                 <option key={u._id} value={u.name}>
+//                   {u.name}
+//                 </option>
+//               ))}
+
+//             </select>
+//           </div>
+
+//           <Input
+//             label="Intake"
+//             placeholder="Fall 2025"
+//             value={application.intake}
+//             onChange={(e) => setApplication({ ...application, intake: e.target.value })}
+//           />
+
+//           <div>
+//             <label className="text-sm text-gray-500">Status</label>
+//             <select
+//               className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+//               value={application.status}
+//               onChange={(e) => setApplication({ ...application, status: e.target.value })}
+//             >
+//               <option value="applied">applied</option>
+//               <option value="offer received">offer received</option>
+//               <option value="offer accepted">offer accepted</option>
+//               <option value="rejected">rejected</option>
+//             </select>
+//           </div>
+
+//           <Input
+//             label="Submitted Date"
+//             type="date"
+//             value={application.submitted}
+//             onChange={(e) => setApplication({ ...application, submitted: e.target.value })}
+//           />
+//         </div>
+
+//         <div className="flex justify-end gap-3 bg-gray-50 px-6 py-3">
+//           <button
+//             onClick={onClose}
+//             disabled={loading}
+//             className="text-sm text-gray-600 border border-gray-300 px-4 py-2 rounded-lg"
+//           >
+//             Cancel
+//           </button>
+//           <button
+//             onClick={saveApplication}
+//             disabled={loading}
+//             className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
+//           >
+//             {loading ? "Saving..." : "Save Application"}
+//           </button>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
 function AddApplicationModal({ studentId, onClose, onSaved }) {
+  // ==============================
+  // Form State
+  // ==============================
   const [application, setApplication] = useState({
+    country: "",
     university: "",
     course: "",
-    country: "",
     intake: "",
     status: "applied",
     submitted: "",
@@ -1365,20 +1563,65 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
 
+  // ==============================
+  // Dropdown Data State
+  // ==============================
+  const [countries, setCountries] = useState([]);
+  const [universities, setUniversities] = useState([]);
+  const [courses, setCourses] = useState([]);
+
+  // ==============================
+  // Load Dropdown Data
+  // ==============================
+  useEffect(() => {
+    async function loadDropdownData() {
+      try {
+        //  Load Countries
+        const countryRes = await apiFetch("/api/settings/countries");
+        setCountries(
+          (countryRes.countries || []).filter((c) => c.isActive)
+        );
+
+        //  Load Universities
+        const uniRes = await apiFetch("/api/settings/universities");
+        setUniversities(
+          (uniRes.universities || []).filter((u) => u.isActive)
+        );
+
+        //  Load Courses
+        const courseRes = await apiFetch("/api/settings/courses");
+        setCourses(
+          (courseRes.courses || []).filter((c) => c.isActive)
+        );
+      } catch (error) {
+        console.error("Failed to load dropdown data", error);
+      }
+    }
+
+    loadDropdownData();
+  }, []);
+
+  // ==============================
+  // Save Application
+  // ==============================
   async function saveApplication() {
     setErr("");
-    if (!application.university) return setErr("University required");
+
+    if (!application.country) return setErr("Country is required");
+    if (!application.university) return setErr("University is required");
+    if (!application.course) return setErr("Course is required");
 
     setLoading(true);
+
     try {
       await apiFetch(`/api/students/${studentId}/applications`, {
         method: "POST",
         body: JSON.stringify({
+          country: application.country,
           university: application.university,
-          course: application.course || undefined,
-          country: application.country || undefined,
+          course: application.course,
           intake: application.intake || undefined,
-          status: application.status || "applied",
+          status: application.status,
           submitted: application.submitted || undefined,
         }),
       });
@@ -1394,61 +1637,179 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-white rounded-xl w-full max-w-md shadow-lg overflow-hidden">
+        {/* Header */}
         <div className="px-6 py-4 border-b border-gray-300">
-          <h2 className="text-lg font-semibold text-gray-900">Add Application</h2>
+          <h2 className="text-lg font-semibold text-gray-900">
+            Add Application
+          </h2>
         </div>
 
+        {/* Body */}
         <div className="px-6 py-4 space-y-4">
+          {/* Error */}
           {err && (
             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
               {err}
             </div>
           )}
 
-          <Input
-            label="University"
-            value={application.university}
-            onChange={(e) => setApplication({ ...application, university: e.target.value })}
-          />
-          <Input
-            label="Course"
-            value={application.course}
-            onChange={(e) => setApplication({ ...application, course: e.target.value })}
-          />
-          <Input
-            label="Country"
-            value={application.country}
-            onChange={(e) => setApplication({ ...application, country: e.target.value })}
-          />
-          <Input
-            label="Intake"
-            placeholder="Fall 2025"
-            value={application.intake}
-            onChange={(e) => setApplication({ ...application, intake: e.target.value })}
-          />
-
+          {/* ============================= */}
+          {/* Country Dropdown */}
+          {/* ============================= */}
           <div>
-            <label className="text-sm text-gray-500">Status</label>
+            <label className="text-sm text-gray-500">Country</label>
+
             <select
               className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
-              value={application.status}
-              onChange={(e) => setApplication({ ...application, status: e.target.value })}
+              value={application.country}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  country: e.target.value,
+                  university: "", //  Reset University
+                  course: "", //  Reset Course
+                })
+              }
             >
-              <option value="applied">applied</option>
-              <option value="offer received">offer received</option>
-              <option value="offer accepted">offer accepted</option>
-              <option value="rejected">rejected</option>
+              <option value="">Select Country</option>
+
+              {countries.map((c) => (
+                <option key={c._id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
             </select>
           </div>
 
-          <Input
-            label="Submitted Date"
-            type="date"
-            value={application.submitted}
-            onChange={(e) => setApplication({ ...application, submitted: e.target.value })}
-          />
+          {/* ============================= */}
+          {/* University Dropdown */}
+          {/* ============================= */}
+          <div>
+            <label className="text-sm text-gray-500">University</label>
+
+            <select
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={application.university}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  university: e.target.value,
+                  course: "", //  Reset Course when university changes
+                })
+              }
+              disabled={!application.country}
+            >
+              <option value="">Select University</option>
+
+              {universities
+                .filter((u) =>
+                  application.country
+                    ? u.country === application.country
+                    : true
+                )
+                .map((u) => (
+                  <option key={u._id} value={u.name}>
+                    {u.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          {/* ============================= */}
+          {/* Course Dropdown */}
+          {/* ============================= */}
+          <div>
+            <label className="text-sm text-gray-500">Course</label>
+
+            <select
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={application.course}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  course: e.target.value,
+                })
+              }
+              disabled={!application.university}
+            >
+              <option value="">Select Course</option>
+
+              {courses
+                .filter((c) =>
+                  application.university
+                    ? c.university === application.university
+                    : true
+                )
+                .map((c) => (
+                  <option key={c._id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          {/* ============================= */}
+          {/* Intake */}
+          {/* ============================= */}
+          <div>
+            <label className="text-sm text-gray-500">Intake</label>
+            <input
+              placeholder="Fall 2025"
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={application.intake}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  intake: e.target.value,
+                })
+              }
+            />
+          </div>
+
+          {/* ============================= */}
+          {/* Status */}
+          {/* ============================= */}
+          <div>
+            <label className="text-sm text-gray-500">Status</label>
+
+            <select
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={application.status}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  status: e.target.value,
+                })
+              }
+            >
+              <option value="applied">Applied</option>
+              <option value="offer received">Offer Received</option>
+              <option value="offer accepted">Offer Accepted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+
+          {/* ============================= */}
+          {/* Submitted Date */}
+          {/* ============================= */}
+          <div>
+            <label className="text-sm text-gray-500">Submitted Date</label>
+
+            <input
+              type="date"
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={application.submitted}
+              onChange={(e) =>
+                setApplication({
+                  ...application,
+                  submitted: e.target.value,
+                })
+              }
+            />
+          </div>
         </div>
 
+        {/* Footer */}
         <div className="flex justify-end gap-3 bg-gray-50 px-6 py-3">
           <button
             onClick={onClose}
@@ -1457,10 +1818,11 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
           >
             Cancel
           </button>
+
           <button
             onClick={saveApplication}
             disabled={loading}
-            className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
           >
             {loading ? "Saving..." : "Save Application"}
           </button>
@@ -1469,6 +1831,7 @@ function AddApplicationModal({ studentId, onClose, onSaved }) {
     </div>
   );
 }
+
 
 /* ================= PAYMENTS ================= */
 

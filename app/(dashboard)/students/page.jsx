@@ -389,6 +389,7 @@ function AddStudentModal({ onClose, onCreated }) {
     phone: "",
     source: "Website",
     country: "",
+    cumtomCountry:"",
     stage: "counseling",
     visaStatus: "pending",
     address: "",
@@ -397,6 +398,47 @@ function AddStudentModal({ onClose, onCreated }) {
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  const [counselors, setCounselors] = useState([]);
+  const [countries, setCountries] = useState([]);
+
+  useEffect(() => {
+  async function loadCounselors() {
+    try {
+      const data = await apiFetch("/api/users");
+
+      // Filter only counselors
+      const onlyCounselors = (data.users || []).filter(
+        (u) => u.role === "counselor" && u.isActive
+      );
+
+      setCounselors(onlyCounselors);
+    } catch (err) {
+      console.error("Failed to load counselors", err);
+    }
+  }
+
+  loadCounselors();
+  }, []);
+
+  useEffect(() => {
+  async function loadDropdownData() {
+    try {
+      // Load Countries
+      const countryRes = await apiFetch("/api/settings/countries");
+
+      const activeCountries = (countryRes.countries || []).filter(
+        (c) => c.isActive
+      );
+
+      setCountries(activeCountries);
+    } catch (err) {
+      console.error("Failed to load dropdown data", err);
+    }
+  }
+
+  loadDropdownData();
+  }, []);
+
 
   async function submit() {
     setErr("");
@@ -486,7 +528,40 @@ function AddStudentModal({ onClose, onCreated }) {
             </select>
           </label>
 
-          <label className="text-black">
+          <div>
+            <label className=" text-black">Country</label>
+
+            <select
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
+              value={form.country}
+              onChange={(e) =>
+                setForm({ ...form, country: e.target.value })
+              }
+            >
+              <option value="">Select Country</option>
+
+              {countries.map((c) => (
+                <option key={c._id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+              <option value="Other">Ohter</option>
+
+            </select>
+
+             {form.country === "Other" && (
+                <input
+                  placeholder="Enter Country Name"
+                  className="w-full mt-2 border border-gray-300 text-black rounded-lg p-2"
+                  value={form.cumtomCountry}
+                  onChange={(e) =>
+                    setForm({ ...form, cumtomCountry: e.target.value })
+                  }
+                />
+              )}
+          </div>
+
+          {/* <label className="text-black">
             Country
             <input
               placeholder="Country"
@@ -494,7 +569,7 @@ function AddStudentModal({ onClose, onCreated }) {
               value={form.country}
               onChange={(e) => setForm({ ...form, country: e.target.value })}
             />
-          </label>
+          </label> */}
 
           <label className="text-black">
             Stage
@@ -540,13 +615,24 @@ function AddStudentModal({ onClose, onCreated }) {
 
           <label className="text-black">
             Counselor
-            <input
-              placeholder="Emily Chen"
+
+            <select
               className="w-full border border-gray-300 text-black rounded-lg p-2"
               value={form.counselorName}
-              onChange={(e) => setForm({ ...form, counselorName: e.target.value })}
-            />
+              onChange={(e) =>
+                setForm({ ...form, counselorName: e.target.value })
+              }
+            >
+              <option value="">Select Counselor</option>
+
+              {counselors.map((c) => (
+                <option key={c._id} value={c.name}>
+                  {c.name} ({c.email})
+                </option>
+              ))}
+            </select>
           </label>
+
 
         </div>
 
@@ -590,6 +676,47 @@ function EditStudentModal({ student, onClose, onUpdated }) {
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+
+  const [counselors, setCounselors] = useState([]);
+  const [countries, setCountries] = useState([]);
+
+  useEffect(() => {
+  async function loadCounselors() {
+    try {
+      const data = await apiFetch("/api/users");
+
+      // Filter only counselors
+      const onlyCounselors = (data.users || []).filter(
+        (u) => u.role === "counselor" && u.isActive
+      );
+
+      setCounselors(onlyCounselors);
+    } catch (err) {
+      console.error("Failed to load counselors", err);
+    }
+  }
+
+  loadCounselors();
+  }, []);
+
+  useEffect(() => {
+  async function loadDropdownData() {
+    try {
+      // Load Countries
+      const countryRes = await apiFetch("/api/settings/countries");
+
+      const activeCountries = (countryRes.countries || []).filter(
+        (c) => c.isActive
+      );
+
+      setCountries(activeCountries);
+    } catch (err) {
+      console.error("Failed to load dropdown data", err);
+    }
+  }
+
+  loadDropdownData();
+  }, []);
 
   async function submit() {
     setErr("");
@@ -676,14 +803,38 @@ function EditStudentModal({ student, onClose, onUpdated }) {
             </select>
           </label>
 
-          <label className="text-black">
-            Country
-            <input
-              className="w-full border border-gray-300 text-black rounded-lg p-2"
+          <div>
+            <label className=" text-black">Country</label>
+
+            <select
+              className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg text-sm text-black"
               value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-            />
-          </label>
+              onChange={(e) =>
+                setForm({ ...form, country: e.target.value })
+              }
+            >
+              <option value="">Select Country</option>
+
+              {countries.map((c) => (
+                <option key={c._id} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+              {/* <option value="Other">Ohter</option> */}
+
+            </select>
+
+             {/* {form.country === "Other" && (
+                <input
+                  placeholder="Enter Country Name"
+                  className="w-full mt-2 border border-gray-300 text-black rounded-lg p-2"
+                  value={form.cumtomCountry}
+                  onChange={(e) =>
+                    setForm({ ...form, cumtomCountry: e.target.value })
+                  }
+                />
+              )} */}
+          </div>
 
           <label className="text-black">
             Stage
@@ -728,13 +879,22 @@ function EditStudentModal({ student, onClose, onUpdated }) {
 
           <label className="text-black">
             Counselor
-            <input
+
+            <select
               className="w-full border border-gray-300 text-black rounded-lg p-2"
               value={form.counselorName}
               onChange={(e) =>
                 setForm({ ...form, counselorName: e.target.value })
               }
-            />
+            >
+              <option value="">Select Counselor</option>
+
+              {counselors.map((c) => (
+                <option key={c._id} value={c.name}>
+                  {c.name} ({c.email})
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 
