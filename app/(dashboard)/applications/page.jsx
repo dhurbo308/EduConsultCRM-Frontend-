@@ -4,6 +4,8 @@ import { Search, Eye, Pencil, MoreVertical, X, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "@/app/lib/api";
 import Link from "next/link";
+import ResponsiveList from "@/app/components/ResponsiveList";
+import ApplicationCard from "@/app/components/ApplicationCard";
 
 export default function ApplicationsPage() {
   const [apps, setApps] = useState([]);
@@ -26,17 +28,8 @@ export default function ApplicationsPage() {
     total: 0,
     totalPages: 1,
   });
+  const [mobileLoadingMore, setMobileLoadingMore] = useState(false);
 
-
-  // async function load() {
-  //   setLoading(true);
-  //   try {
-  //     const data = await apiFetch("/api/applications");
-  //     setApps(data.applications || []);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
 
   async function load(pageToLoad = page) {
   setLoading(true);
@@ -61,13 +54,38 @@ export default function ApplicationsPage() {
   }
   }
 
+  async function loadMoreMobile() {
+  if (page >= pagination.totalPages) return;
 
-  // useEffect(() => {
-  //   load().catch(console.error);
-  // }, []);
+  setMobileLoadingMore(true);
+
+  try {
+    const nextPage = page + 1;
+
+    const qs = new URLSearchParams();
+    if (search) qs.set("search", search);
+    if (stage) qs.set("stage", stage);
+    if (country) qs.set("country", country);
+
+    qs.set("page", String(nextPage));
+    qs.set("limit", String(limit));
+
+    const data = await apiFetch(`/api/applications?${qs.toString()}`);
+
+    setApps((prev) => [...prev, ...(data.applications || [])]);
+    setPagination(data.pagination);
+    setPage(nextPage);
+  } finally {
+    setMobileLoadingMore(false);
+  }
+  }
+
+
 
   useEffect(() => {
   const t = setTimeout(() => {
+    setApps([]);      // 🔑 clear old mobile data
+    setPage(1);
     load(1).catch(console.error); // reset to page 1 when filters change
   }, 400);
   return () => clearTimeout(t);
@@ -179,7 +197,7 @@ export default function ApplicationsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, email, university, course"
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 text-sm text-black"
+            className="w-full min-w-0 pl-10 pr-4 py-2 rounded-lg border border-gray-300 text-sm text-black"
           />
         </div>
 
@@ -205,123 +223,166 @@ export default function ApplicationsPage() {
         </div>
       </div>
 
-      {/* ================= TABLE ================= */}
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500">
-            <tr>
-              <th className="text-left px-4 py-3">Student</th>
-              <th className="text-left px-4 py-3">Country</th>
-              <th className="text-left px-4 py-3">University</th>
-              <th className="text-left px-4 py-3">Course</th>
-              <th className="text-left px-4 py-3">Status</th>
-              <th className="text-left px-4 py-3">Submitted</th>
-              <th className="text-left px-4 py-3">Actions</th>
-            </tr>
-          </thead>
+      {/* ================= MOBILE CARDS ================= */}
+      <ResponsiveList
+      mobile={
+        <div className="space-y-3">
+          {loading && (
+            <div className="py-10 text-center text-gray-400">
+              Loading applications...
+            </div>
+          )}
 
-          <tbody className="divide-y">
-            {loading && (
+          {!loading &&
+            filtered.map((app) => (
+              <ApplicationCard
+                key={app._id}
+                app={app}
+                onEdit={setEditApp}
+                onDelete={handleDelete}
+              />
+            ))}
+
+          {!loading && filtered.length === 0 && (
+            <div className="py-10 text-center text-gray-400">
+              No applications found
+            </div>
+          )}
+
+          {/* Mobile Load More */}
+          {page < pagination.totalPages && !loading && (
+            <div className="flex justify-end pt-4">
+              <button
+                onClick={loadMoreMobile}
+                disabled={mobileLoadingMore}
+                className="px-6 py-2 rounded-lg border text-sm bg-white text-gray-700 disabled:opacity-50"
+              >
+                {mobileLoadingMore ? "Loading..." : "Load more"}
+              </button>
+            </div>
+          )}
+
+        </div>
+      }
+
+      desktop={
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+          <div className="w-full overflow-x-auto">
+          <table className="min-w-[900px] w-full text-sm">
+            <thead className="bg-gray-50 text-gray-500">
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-gray-400">
-                  Loading applications...
-                </td>
+                <th className="text-left px-4 py-3">Student</th>
+                <th className="text-left px-4 py-3 hidden md:table-cell">Country</th>
+                <th className="text-left px-4 py-3 hidden md:table-cell">University</th>
+                <th className="text-left px-4 py-3 hidden md:table-cell">Course</th>
+                <th className="text-left px-4 py-3">Status</th>
+                <th className="text-left px-4 py-3 hidden md:table-cell">Submitted</th>
+                <th className="text-left px-4 py-3">Actions</th>
               </tr>
-            )}
+            </thead>
 
-            {!loading &&
-              filtered.map((app) => (
-                <tr key={app._id} className="hover:bg-gray-100 border-b border-gray-300">
-                  {/* Student */}
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
-                        {(app.studentId?.name?.[0] || "S").toUpperCase()}
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          {app.studentId?.name || "-"}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {app.studentId?.email || "-"}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-4 py-3 text-gray-900">{app.country || "-"}</td>
-                  <td className="px-4 py-3 text-gray-900">{app.university || "-"}</td>
-                  <td className="px-4 py-3 text-gray-900">{app.course || "-"}</td>
-
-                  <td className="px-4 py-3">
-                    <StatusBadge status={app.status} />
-                  </td>
-
-                  <td className="px-4 py-3 text-gray-900">
-                    {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : "-"}
-                  </td>
-
-                  {/* Actions */}
-                  <td className="px-4 py-3">
-                    <div className="flex gap-3 items-center" data-app-menu>
-                      <Link href={`/applications/${app._id}`} title="View Details">
-                        <Eye size={16} className="cursor-pointer text-gray-500 hover:text-blue-600" />
-                      </Link>
-
-                      <button
-                        type="button"
-                        title="Edit"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditApp(app);
-                        }}
-                      >
-                        <Pencil size={16} className="cursor-pointer text-gray-500 hover:text-blue-600" />
-                      </button>
-
-                      <div className="relative">
-                        <button
-                          type="button"
-                          title="More"
-                          className=" p-1 rounded-md hover:bg-gray-200"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuOpenId((prev) => (prev === app._id ? null : app._id));
-                          }}
-                        >
-                          <MoreVertical size={16} className="cursor-pointer text-gray-500 hover:text-blue-600" />
-                        </button>
-
-                        {menuOpenId === app._id && (
-                          <div
-                            className="absolute right-0 top-6 z-50 w-36 bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                              onClick={() => handleDelete(app._id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+            <tbody className="divide-y">
+              {loading && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10 text-center text-gray-400">
+                    Loading applications...
                   </td>
                 </tr>
-              ))}
+              )}
 
-            {!loading && filtered.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-gray-400">
-                  No applications found
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              {!loading &&
+                filtered.map((app) => (
+                  <tr key={app._id} className="hover:bg-gray-100 border-b border-gray-300">
+                    {/* Student */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
+                          {(app.studentId?.name?.[0] || "S").toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">
+                            {app.studentId?.name || "-"}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {app.studentId?.email || "-"}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
 
-        {/* ================= FOOTER ================= */}
+                    <td className="px-4 py-3 text-gray-900 hidden md:table-cell">{app.country || "-"}</td>
+                    <td className="px-4 py-3 text-gray-900 hidden md:table-cell">{app.university || "-"}</td>
+                    <td className="px-4 py-3 text-gray-900 hidden md:table-cell">{app.course || "-"}</td>
+
+                    <td className="px-4 py-3">
+                      <StatusBadge status={app.status} />
+                    </td>
+
+                    <td className="px-4 py-3 text-gray-900 hidden md:table-cell">
+                      {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : "-"}
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-4 py-3">
+                      <div className="flex gap-3 items-center" data-app-menu>
+                        <Link href={`/applications/${app._id}`} title="View Details">
+                          <Eye size={18} className="cursor-pointer text-gray-500 hover:text-blue-600" />
+                        </Link>
+
+                        <button
+                          type="button"
+                          title="Edit"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditApp(app);
+                          }}
+                        >
+                          <Pencil size={18} className="cursor-pointer text-gray-500 hover:text-blue-600" />
+                        </button>
+
+                        <div className="relative">
+                          <button
+                            type="button"
+                            title="More"
+                            className=" p-1 rounded-md hover:bg-gray-200"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMenuOpenId((prev) => (prev === app._id ? null : app._id));
+                            }}
+                          >
+                            <MoreVertical size={16} className="cursor-pointer text-gray-500 hover:text-blue-600" />
+                          </button>
+
+                          {menuOpenId === app._id && (
+                            <div
+                              className="absolute right-0 top-6 z-50 w-36 bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                onClick={() => handleDelete(app._id)}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+
+              {!loading && filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10 text-center text-gray-400">
+                    No applications found
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
         <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-500">
           <span>
             Page {pagination.page} of {pagination.totalPages} • Total {pagination.total} applications
@@ -346,7 +407,9 @@ export default function ApplicationsPage() {
           </div>
         </div>
 
-      </div>
+        </div>
+      }
+      />
 
       {/* Edit modal */}
       {editApp && (
@@ -440,7 +503,7 @@ function EditApplicationModal({ app, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white rounded-2xl border shadow-sm">
+      <div className="w-full max-w-lg bg-white rounded-2xl border shadow-sm max-h-[90vh] overflow-y-auto">
         <div className="px-5 py-4 border-b border-gray-300 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Edit Application</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
@@ -471,7 +534,7 @@ function EditApplicationModal({ app, onClose, onSave }) {
             />
           </Field>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Country">
               <input
                 className="w-full border border-gray-300 rounded-lg p-2 text-sm text-black"
@@ -490,7 +553,7 @@ function EditApplicationModal({ app, onClose, onSave }) {
             </Field>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Status">
               <select
                 className="w-full border border-gray-300 rounded-lg p-2 text-sm text-black"

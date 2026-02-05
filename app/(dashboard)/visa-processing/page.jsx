@@ -39,16 +39,27 @@ export default function VisaProcessingPage() {
     total: 0,
     limit: 10,
   });
+  const [mobileLoadingMore, setMobileLoadingMore] = useState(false);
+  async function loadMoreMobile() {
+    if (page >= pagination.totalPages) return;
 
-  // async function loadVisas() {
-  //   setLoading(true);
-  //   try {
-  //     const data = await apiFetch("/api/visa");
-  //     setVisas(data.visaApplications || []);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // }
+    setMobileLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const qs = new URLSearchParams();
+      qs.set("page", String(nextPage));
+      qs.set("limit", String(limit));
+
+      const data = await apiFetch(`/api/visa?${qs.toString()}`);
+
+      setVisas((prev) => [...prev, ...(data.visaApplications || [])]);
+      setPagination(data.pagination);
+      setPage(nextPage);
+    } finally {
+      setMobileLoadingMore(false);
+    }
+  }
+
 
   async function loadVisas(pageToLoad = page) {
   setLoading(true);
@@ -112,7 +123,7 @@ export default function VisaProcessingPage() {
   return (
     <div className="space-y-6">
       {/* ================= HEADER ================= */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold text-gray-900">Visa Processing</h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -160,8 +171,103 @@ export default function VisaProcessingPage() {
         
       </div>
 
+      {/* ================= MOBILE CARDS ================= */}
+      <div className="space-y-3 md:hidden">
+        {loading && (
+          <div className="py-10 text-center text-gray-400">
+            Loading visa applications...
+          </div>
+        )}
+
+        {!loading &&
+          filtered.map((v) => (
+            <div
+              key={v._id}
+              className="bg-white border border-gray-200 rounded-xl p-4 space-y-3"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
+                    {(v.studentId?.name?.[0] || "S").toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">
+                      {v.studentId?.name || "-"}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {v.studentId?.email || "-"}
+                    </p>
+                  </div>
+                </div>
+
+                <StatusBadge status={v.status} />
+              </div>
+
+              {/* Details */}
+              <div className="text-sm text-gray-700 space-y-1">
+                <p>
+                  <span className="font-medium">Embassy:</span>{" "}
+                  {v.embassy || "-"}
+                </p>
+
+                <p className="flex items-center gap-2">
+                  <Calendar size={14} className="text-gray-400" />
+                  Biometrics:{" "}
+                  {v.biometricsDate ? formatDate(v.biometricsDate) : "—"}
+                </p>
+
+                <p className="flex items-center gap-2">
+                  <Calendar size={14} className="text-gray-400" />
+                  Interview:{" "}
+                  {v.interviewDate ? formatDate(v.interviewDate) : "—"}
+                </p>
+              </div>
+
+              {/* Actions */}
+              <div className="flex justify-end gap-4 pt-2">
+                <Link href={`/visa-processing/${v._id}`}>
+                  <Eye size={18} className="text-gray-500 hover:text-blue-600" />
+                </Link>
+
+                <button
+                  onClick={() => setEditVisa(v)}
+                >
+                  <Pencil size={18} className="text-gray-500 hover:text-blue-600" />
+                </button>
+
+                <button
+                  onClick={() => handleDelete(v._id)}
+                >
+                  <Trash2 size={18} className="text-red-500 hover:text-red-600" />
+                </button>
+              </div>
+            </div>
+          ))}
+          {/* Mobile pagination */}
+          {page < pagination.totalPages && (
+            <div className="flex justify-end pt-4 md:hidden">
+              <button
+                onClick={loadMoreMobile}
+                disabled={mobileLoadingMore}
+                className="px-6 py-2 rounded-lg border text-sm text-gray-700 bg-white disabled:opacity-50"
+              >
+                {mobileLoadingMore ? "Loading..." : "Load more"}
+              </button>
+            </div>
+          )}
+
+
+        {!loading && filtered.length === 0 && (
+          <div className="py-10 text-center text-gray-400">
+            No visa applications found
+          </div>
+        )}
+      </div>
+
+
       {/* ================= TABLE ================= */}
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden hidden md:block">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500">
             <tr>
@@ -315,11 +421,11 @@ function VisaRow({ v, menuOpenId, setMenuOpenId, onEdit, onDelete }) {
       <td className="px-4 py-3">
         <div className="flex items-center gap-3 text-gray-500 relative">
           <Link href={`/visa-processing/${v._id}`} title="View Details">
-            <Eye size={16} className="cursor-pointer hover:text-blue-600" />
+            <Eye size={18} className="cursor-pointer hover:text-blue-600" />
           </Link>
 
           <button onClick={onEdit} title="Edit">
-            <Pencil size={16} className="cursor-pointer hover:text-blue-600" />
+            <Pencil size={18} className="cursor-pointer hover:text-blue-600" />
           </button>
 
           <div ref={menuRef} className="relative">
@@ -472,7 +578,7 @@ function AddVisaModal({ onClose, onCreated }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl w-full max-w-lg p-6 space-y-4">
         <h2 className="text-lg text-black font-semibold">Add Visa</h2>
 
@@ -541,7 +647,7 @@ function AddVisaModal({ onClose, onCreated }) {
         </label>
 
         {/* Dates */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-sm text-gray-600">
             Biometrics Date
             <input
@@ -604,8 +710,6 @@ function AddVisaModal({ onClose, onCreated }) {
   );
 }
 
-
-
 /* ================= EDIT VISA MODAL ================= */
 
 function EditVisaModal({ visa, onClose, onSaved }) {
@@ -644,8 +748,8 @@ function EditVisaModal({ visa, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white w-full max-w-lg rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-white w-full max-w-lg rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Edit Visa</h2>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-800">
@@ -672,7 +776,7 @@ function EditVisaModal({ visa, onClose, onSaved }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-sm text-gray-600">Biometrics Date</label>
             <input

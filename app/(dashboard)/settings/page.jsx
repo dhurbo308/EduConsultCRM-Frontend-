@@ -82,11 +82,6 @@ export default function SettingsPage() {
     setUniversities(normalizeList(data, "universities"));
   }
 
-  // async function loadCourses() {
-  // const data = await apiFetch("/api/settings/courses");
-  // setCourses(normalizeList(data, "courses"));
-  // }
-
   async function loadCourses() {
   const data = await apiFetch("/api/settings/courses");
   setCourses(data.courses || []);
@@ -154,9 +149,37 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="flex gap-6">
+      {/* MOBILE TAB SWITCHER */}
+      <div className="md:hidden grid grid-cols-3 gap-2 overflow-x-auto pb-2">
+        {[
+          { key: "countries", label: "Countries" },
+          { key: "universities", label: "Universities" },
+          { key: "courses", label: "Courses" },
+          ...(user?.role === "admin"
+            ? [
+                { key: "users", label: "Users" },
+                { key: "permissions", label: "Permissions" },
+              ]
+            : []),
+        ].map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setActiveTab(t.key)}
+            className={`px-4 py-2 rounded-full text-sm whitespace-nowrap border ${
+              activeTab === t.key
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-white text-gray-600 border-gray-300"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+
+      <div className="flex flex-col md:flex-row gap-6">
         {/* LEFT SIDEBAR */}
-        <div className="w-64 bg-white border border-gray-200 rounded-2xl p-4 h-fit">
+        <div className="hidden md:block w-64 bg-white border border-gray-200 rounded-2xl p-4 h-fit">
           <nav className="space-y-2">
             <SidebarItem
               icon={<Globe size={18} />}
@@ -279,6 +302,52 @@ function CountriesTable({ countries, onReload }) {
         </button>
       </div>
 
+      {/* MOBILE CARDS */}
+      <div className="md:hidden space-y-3">
+        {countries.map((c) => (
+          <div
+            key={c._id}
+            className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-center"
+          >
+            <div>
+              <p className="font-medium text-gray-900">{c.name}</p>
+              <p className="text-xs text-gray-500">
+                Students: {c.students}
+              </p>
+              <p
+                className={`text-xs mt-1 ${
+                  c.isActive ? "text-green-600" : "text-gray-400"
+                }`}
+              >
+                {c.isActive ? "Active" : "Inactive"}
+              </p>
+            </div>
+
+            <div className="flex gap-3 text-gray-500">
+              <button
+                onClick={() => {
+                  setEditing(c);
+                  setOpen(true);
+                }}
+              >
+                <Pencil size={16} />
+              </button>
+              <button onClick={() => remove(c._id)}>
+                <Trash2 size={16} />
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {countries.length === 0 && (
+          <div className="text-center text-gray-400 py-8">
+            No countries found
+          </div>
+        )}
+      </div>
+
+
+      <div className="hidden md:block">
       <table className="w-full text-sm">
         <thead className="text-gray-500 border-b border-gray-300">
           <tr>
@@ -329,7 +398,7 @@ function CountriesTable({ countries, onReload }) {
           )}
         </tbody>
       </table>
-
+      </div>
       {open && (
         <CountryModal
           country={editing}
@@ -340,6 +409,7 @@ function CountriesTable({ countries, onReload }) {
           }}
         />
       )}
+    
     </>
   );
 }
@@ -443,7 +513,69 @@ function UniversitiesTable({ universities, countries, onReload }) {
           Add University
         </button>
       </div>
+      {/* ================= MOBILE CARDS ================= */}
+      <div className="md:hidden space-y-3">
+        {universities.map((u) => {
+          const c = countryMap.get(String(u.countryId?._id || u.countryId));
 
+          return (
+            <div
+              key={u._id}
+              className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-start"
+            >
+              {/* LEFT */}
+              <div className="space-y-1">
+                <p className="font-medium text-gray-900">{u.name}</p>
+
+                <p className="text-xs text-gray-500">
+                  Country: {c?.name || "-"}
+                </p>
+
+                <p className="text-xs text-gray-500">
+                  Applications: {u.applications ?? 0}
+                </p>
+
+                <p
+                  className={`text-xs font-medium ${
+                    u.isActive ? "text-green-600" : "text-gray-400"
+                  }`}
+                >
+                  {u.isActive ? "Active" : "Inactive"}
+                </p>
+              </div>
+
+              {/* RIGHT ACTIONS */}
+              <div className="flex gap-3 text-gray-500">
+                <button
+                  onClick={() => {
+                    setEditing(u);
+                    setOpen(true);
+                  }}
+                  title="Edit"
+                >
+                  <Pencil size={16} className="hover:text-blue-600" />
+                </button>
+
+                <button
+                  onClick={() => remove(u._id)}
+                  title="Delete"
+                >
+                  <Trash2 size={16} className="hover:text-red-600" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
+        {universities.length === 0 && (
+          <div className="py-10 text-center text-gray-400">
+            No universities found
+          </div>
+        )}
+      </div>
+
+
+     <div className="hidden md:block">
       <table className="w-full text-sm">
         <thead className="text-gray-500 border-b border-gray-300">
           <tr>
@@ -497,6 +629,7 @@ function UniversitiesTable({ universities, countries, onReload }) {
           )}
         </tbody>
       </table>
+      </div>
 
       {open && (
         <UniversityModal
@@ -638,7 +771,62 @@ const activeUniversities = universities.filter((u) => u.isActive);
         </button>
       </div>
 
+      {/* ================= MOBILE CARDS ================= */}
+      <div className="md:hidden space-y-3">
+        {courses.map((c) => (
+          <div
+            key={c._id}
+            className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-start"
+          >
+            {/* LEFT */}
+            <div className="space-y-1">
+              <p className="font-medium text-gray-900">{c.name}</p>
+
+              <p className="text-xs text-gray-500">
+                University: {c.university || "-"}
+              </p>
+
+              <p
+                className={`text-xs font-medium ${
+                  c.isActive ? "text-green-600" : "text-gray-400"
+                }`}
+              >
+                {c.isActive ? "Active" : "Inactive"}
+              </p>
+            </div>
+
+            {/* RIGHT ACTIONS */}
+            <div className="flex gap-3 text-gray-500">
+              <button
+                onClick={() => {
+                  setEditing(c);
+                  setOpen(true);
+                }}
+                title="Edit"
+              >
+                <Pencil size={16} className="hover:text-blue-600" />
+              </button>
+
+              <button
+                onClick={() => remove(c._id)}
+                title="Delete"
+              >
+                <Trash2 size={16} className="hover:text-red-600" />
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {courses.length === 0 && (
+          <div className="py-10 text-center text-gray-400">
+            No courses found
+          </div>
+        )}
+      </div>
+
+
       {/* Table */}
+      <div className="hidden md:block">
       <table className="w-full text-sm">
         <thead className="text-gray-500 border-b border-gray-300">
           <tr>
@@ -685,6 +873,7 @@ const activeUniversities = universities.filter((u) => u.isActive);
           ))}
         </tbody>
       </table>
+      </div>
 
       {/* Modal */}
       {open && (
@@ -871,8 +1060,66 @@ function UsersRolesTable() {
         </button>
       </div>
 
+      {/* ================= MOBILE CARDS ================= */}
+      <div className="md:hidden space-y-3">
+        {users.map((u) => (
+          <div
+            key={u._id}
+            className="bg-white border border-gray-200 rounded-xl p-4 flex justify-between items-start"
+          >
+            {/* LEFT */}
+            <div className="flex gap-3">
+              {/* Avatar */}
+              <div className="h-10 w-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
+                {(u.name?.[0] || "U").toUpperCase()}
+              </div>
+
+              <div className="space-y-1">
+                <p className="font-medium text-gray-900">{u.name}</p>
+                <p className="text-xs text-gray-500">{u.email}</p>
+
+                <div className="flex items-center gap-2 mt-1">
+                  <RoleBadge role={u.role} />
+                  <span
+                    className={`text-xs font-medium ${
+                      u.isActive ? "text-green-600" : "text-gray-400"
+                    }`}
+                  >
+                    {u.isActive ? "Active" : "Inactive"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT ACTIONS */}
+            <div className="flex gap-3 text-gray-500">
+              <button
+                onClick={() => setEditUser(u)}
+                title="Edit"
+              >
+                <Pencil size={16} className="hover:text-blue-600" />
+              </button>
+
+              <button
+                onClick={() => handleDelete(u._id)}
+                title="Delete"
+              >
+                <Trash2 size={16} className="hover:text-red-600" />
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {users.length === 0 && (
+          <div className="py-10 text-center text-gray-400">
+            No users found
+          </div>
+        )}
+      </div>
+
+
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-gray-500 border-b border-gray-300">
             <tr>
@@ -1290,12 +1537,55 @@ function PermissionsTable({ permissions, setPermissions }) {
         <button
           onClick={saveChanges}
           disabled={saving}
-          className="bg-blue-600 text-white px-4 py-1 rounded-2xl text-sm hover:bg-blue-700 disabled:opacity-60"
+          className="hidden md:block bg-blue-600 text-white px-4 py-1 rounded-2xl text-sm hover:bg-blue-700 disabled:opacity-60"
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>
 
+      {/* ================= MOBILE PERMISSIONS ================= */}
+      <div className="md:hidden space-y-4">
+        {ROLES.map((role) => (
+          <div
+            key={role}
+            className="bg-white border border-gray-200 rounded-xl overflow-hidden"
+          >
+            {/* Role Header */}
+            <div className="px-4 py-3 bg-gray-50 font-medium text-gray-900 capitalize">
+              {role}
+            </div>
+
+            {/* Module Toggles */}
+            <div className="divide-y">
+              {MODULES.map((module) => (
+                <label
+                  key={module}
+                  className="flex items-center justify-between px-4 py-3 text-sm"
+                >
+                  <span className="text-gray-700">{module}</span>
+
+                  <input
+                    type="checkbox"
+                    checked={!!permissions?.[module]?.[role]}
+                    onChange={() => toggle(module, role)}
+                    className="h-5 w-5 accent-blue-600"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* Save Button */}
+        <button
+          onClick={saveChanges}
+          className="w-full bg-blue-600 text-white py-3 rounded-xl text-sm font-medium"
+        >
+          Save Changes
+        </button>
+      </div>
+
+      <div className="hidden md:block">
       <table className="w-full text-sm">
         <thead className="text-gray-500 border-b border-gray-300">
           <tr>
@@ -1327,6 +1617,7 @@ function PermissionsTable({ permissions, setPermissions }) {
           ))}
         </tbody>
       </table>
+      </div>
     </>
   );
 }

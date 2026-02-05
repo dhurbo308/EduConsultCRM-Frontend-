@@ -6,6 +6,8 @@ import {
   Eye,
   Pencil,
   MoreVertical,
+  Trash2,
+  X
   
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -167,8 +169,40 @@ export default function StudentsPage() {
         </div>
       </div>
 
+      {/* ================= MOBILE VIEW ================= */}
+      <div className="md:hidden space-y-4">
+        {students.map((s) => (
+          <StudentCard
+            key={s._id}
+            student={s}
+            onEdit={openEdit}
+            onDelete={handleDelete}
+          />
+        ))}
+
+        {students.length === 0 && (
+          <div className="py-10 text-center text-gray-400">
+            No students found
+          </div>
+        )}
+
+        {/* Load More (optional) */}
+        {page < pagination.totalPages && (
+          <div className="flex justify-end pt-4">
+          <button
+            onClick={goNext}
+            className="flex px-6 py-2 rounded-lg border text-sm bg-white justify-end text-gray-700 disabled:opacity-50"
+          >
+            Load More
+          </button>
+          </div>
+        )}
+      </div>
+
+
       {/* ================= TABLE ================= */}
-      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden ">
+      <div className="hidden md:block bg-white border border-gray-200 rounded-2xl overflow-hidden ">
+        <div className="w-full overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500">
             <tr>
@@ -176,12 +210,12 @@ export default function StudentsPage() {
                 <input type="checkbox" />
               </th>
               <th className="text-left px-4 py-3">Student Name</th>
-              <th className="text-left px-4 py-3">Lead Source</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">Lead Source</th>
               <th className="text-left px-4 py-3">Country</th>
               <th className="text-left px-4 py-3">Stage</th>
-              <th className="text-left px-4 py-3">Counselor</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">Counselor</th>
               <th className="text-left px-4 py-3">Visa Status</th>
-              <th className="text-left px-4 py-3">Updated</th>
+              <th className="text-left px-4 py-3 hidden md:table-cell">Updated</th>
               <th className="text-left px-4 py-3">Actions</th>
             </tr>
           </thead>
@@ -207,7 +241,7 @@ export default function StudentsPage() {
                   </div>
                 </td>
 
-                <td className="px-4 py-3 text-gray-900">
+                <td className="px-4 py-3 text-gray-900 hidden md:table-cell">
                   {s.leadSource || "-"}
                 </td>
 
@@ -222,7 +256,7 @@ export default function StudentsPage() {
                   </Badge>
                 </td>
 
-                <td className="px-4 py-3 text-gray-900">
+                <td className="px-4 py-3 text-gray-900 hidden md:table-cell">
                   
                   {typeof s.assignedCounselor === "object"
                     ? s.assignedCounselor?.name
@@ -236,7 +270,7 @@ export default function StudentsPage() {
                   </Badge>
                 </td>
 
-                <td className="px-4 py-3 text-gray-900">
+                <td className="px-4 py-3 text-gray-900 hidden md:table-cell">
                   {s.updatedAt ? new Date(s.updatedAt).toLocaleDateString() : "-"}
                 </td>
 
@@ -244,11 +278,11 @@ export default function StudentsPage() {
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-gray-500 relative" onClick={(e) => e.stopPropagation()}>
                     <Link href={`/students/${s._id}`}>
-                      <Eye size={16} className="cursor-pointer hover:text-blue-600" />
+                      <Eye size={18} className="cursor-pointer hover:text-blue-600" />
                     </Link>
 
                     <Pencil
-                      size={16}
+                      size={18}
                       className="cursor-pointer hover:text-blue-600"
                       onClick={() => openEdit(s)}
                     />
@@ -290,6 +324,7 @@ export default function StudentsPage() {
             )}
           </tbody>
         </table>
+        </div>
 
         {/* ================= FOOTER ================= */}
         <div className="flex items-center justify-between px-4 py-3 text-sm text-gray-500">
@@ -349,6 +384,77 @@ export default function StudentsPage() {
     </div>
   );
 }
+
+//-------------For mobile view--------------------//
+function StudentCard({ student, onEdit, onDelete }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-medium">
+          {student?.name?.[0] || "S"}
+        </div>
+
+        <div className="flex-1">
+          <p className="font-medium text-gray-900">{student.name}</p>
+          <p className="text-xs text-gray-500">{student.email || "-"}</p>
+        </div>
+      </div>
+
+      {/* Info */}
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <Info label="Country" value={student.countryPreference || "-"} />
+        <Info label="Lead" value={student.leadSource || "-"} />
+        <Info label="Counselor" value={student.assignedCounselor?.name || "-"} />
+        <Info label="Updated" value={student.updatedAt ? new Date(student.updatedAt).toLocaleDateString() : "-"} />
+      </div>
+
+      {/* Status */}
+      <div className="flex gap-2 flex-wrap">
+        <Badge color={stageColors[student.stage]}>
+          {student.stage}
+        </Badge>
+        <Badge color={visaColors[student.visaStatus]}>
+          {student.visaStatus}
+        </Badge>
+      </div>
+
+      {/* Actions */}
+      <div className="flex justify-end gap-3 pt-2 ">
+        <Link
+          href={`/students/${student._id}`}
+          className="text-gray-600 text-sm font-medium"
+        >
+          <Eye size={18}/>
+        </Link>
+
+        <button
+          onClick={() => onEdit(student)}
+          className="text-gray-600 text-sm"
+        >
+          <Pencil size={18}/>
+        </button>
+
+        <button
+          onClick={() => onDelete(student._id)}
+          className="text-red-600 text-sm"
+        >
+          <Trash2 size={18}/>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Info({ label, value }) {
+  return (
+    <div>
+      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-sm text-gray-900">{value}</p>
+    </div>
+  );
+}
+
 
 /* ================= SMALL COMPONENTS ================= */
 
@@ -472,9 +578,14 @@ function AddStudentModal({ onClose, onCreated }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl w-full max-w-lg p-6 space-y-4">
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between">
         <h2 className="text-lg text-black font-semibold">Add New Student</h2>
+        <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X size={18}/>
+        </button>
+        </div>
 
         {err && (
           <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
@@ -482,7 +593,7 @@ function AddStudentModal({ onClose, onCreated }) {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label className="text-black">
             Student Name
             <input
@@ -560,16 +671,6 @@ function AddStudentModal({ onClose, onCreated }) {
                 />
               )}
           </div>
-
-          {/* <label className="text-black">
-            Country
-            <input
-              placeholder="Country"
-              className="w-full border border-gray-300 text-black rounded-lg p-2"
-              value={form.country}
-              onChange={(e) => setForm({ ...form, country: e.target.value })}
-            />
-          </label> */}
 
           <label className="text-black">
             Stage
@@ -750,9 +851,14 @@ function EditStudentModal({ student, onClose, onUpdated }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl w-full max-w-lg p-6 space-y-4">
+    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between">
         <h2 className="text-lg text-black font-semibold">Edit Student</h2>
+        <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X size={18}/>
+        </button>
+        </div>
 
         {err && (
           <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
@@ -760,7 +866,7 @@ function EditStudentModal({ student, onClose, onUpdated }) {
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label className="text-black">
             Student Name
             <input
